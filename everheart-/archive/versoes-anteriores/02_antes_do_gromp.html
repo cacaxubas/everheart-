@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Runeterra do Amor – Etapa 1</title>
+<meta name="claude:search" content="Jogo de plataforma 2D em pixel art jogado com o teclado no navegador. O jogador luta contra hordas de minions, compra itens na loja, enfrenta um monstro da selva e abre um pacote de cartas. Lembra os clássicos de plataforma estilo Super Mario com tema de MOBA.">
+<style>
+:root{color-scheme:dark;--bg:#17141f;--fg:#efe9f7;--mut:#b6adc5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px}
+#stage{position:relative;width:min(100%,960px);aspect-ratio:16/9;border:4px solid var(--fg);border-radius:4px;background:#101923;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#c{image-rendering:pixelated}
+#ui{pointer-events:none}
+p{margin:0;font-size:14px;color:var(--mut);text-align:center;line-height:1.5}
+b{color:var(--fg)}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="320" height="180"></canvas><canvas id="ui" width="960" height="540"></canvas></div>
+<p><b>A/D ou setas:</b> andar · <b>Espaço:</b> pular · <b>J:</b> espada · <b>Shift:</b> abaixar/deslizar (desvia dos tiros, mas não ataca) · <b>C:</b> interagir · <b>P:</b> loja · <b>V:</b> tropas aliadas · <b>M:</b> áudio · <b>Enter:</b> continuar</p>
+<p>Runeterra do Amor — versão de desenvolvimento. As artes ainda são provisórias.</p>
+<script>
+'use strict';
+/* =========================================================
+   RUNETERRA DO AMOR — BASE CONSOLIDADA
+   Mecânicas implementadas nesta versão:
+   - 6 hordas / 18 minions / composições e recompensas escalonadas
+   - HP, dano, patrulha, zonas de combate e barras de vida
+   - caminhos de transição e áreas seguras da loja
+   - 6 itens, moedas, inventário e progressão de compras
+   - Gromp com 3 ataques telegrafados e recompensa de cartas
+   - tropa aliada (guerreiro, mago e canhão), formação e prioridades
+   - remoção completa dos rios
+   Observação: Lobos, Sentinela Azul e Dragão ainda não foram incluídos.
+   ========================================================= */
+const W=320,H=180,T=16,COLS=320,ROWS=12;
+const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const u=document.getElementById('ui').getContext('2d');
+function uiReset(){u.setTransform(3,0,0,3,0,0);u.clearRect(0,0,W,H);u.shadowColor='rgba(0,0,0,.9)';u.shadowOffsetX=2;u.shadowOffsetY=2;u.shadowBlur=0;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.abs(a-b);
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));};
+const keys={};let MUTE=false,AC=null;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyM')MUTE=!MUTE;});
+addEventListener('keyup',e=>keys[e.code]=false);
+function snd(f=300,d=.08,ty='square'){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=f;v.gain.value=.035;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const left=()=>keys.KeyA||keys.ArrowLeft,right=()=>keys.KeyD||keys.ArrowRight;
+let t=0,cam=0,last=performance.now(),toast='',toastT=0,dialogue=null,dialogueIndex=0,paused=false,shopOpen=false;
+const parts=[],shots=[],floatTexts=[];
+const P={x:40,y:146,w:10,h:14,vx:0,vy:0,face:1,ground:false,coyote:0,buf:0,atk:0,cd:0,hit:new Set(),hp:10,maxHp:10,inv:0,dead:false,crouch:false,sl:0,sd:1,anim:0,step:0,extra:1};
+const SPAWN={x:40,y:146};
+const map=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+for(let c=0;c<COLS;c++){map[10][c]=1;map[11][c]=1;}
+/* Plataformas e paredes de treinamento. Sem rios ou buracos. */
+const BEAMS=[]; /* obstáculos são colocados por área em layoutObstacles(), logo depois de montar as áreas */
+const solid=(c,r)=>c<0||c>=COLS?1:(r<0||r>=ROWS?0:map[r][c]);
+function hitRect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function beamHit(){return BEAMS.some(([x,y,w,h])=>hitRect(P,{x,y,w,h}));}
+function canStand(){const y=P.y-6,l=Math.floor(P.x/T),r=Math.floor((P.x+P.w-.01)/T),top=Math.floor(y/T),bot=Math.floor((P.y+P.h-.01)/T);for(let c=l;c<=r;c++)for(let q=top;q<=bot;q++)if(solid(c,q))return false;return !BEAMS.some(([x,yy,w,h])=>hitRect({x:P.x,y:y,w:P.w,h:14},{x,y:yy,w,h}));}
+function moveX(dx){P.x+=dx;const top=Math.floor(P.y/T),bot=Math.floor((P.y+P.h-.01)/T);if(dx>0){const c=Math.floor((P.x+P.w)/T);for(let r=top;r<=bot;r++)if(solid(c,r)){P.x=c*T-P.w;P.vx=0;break}}else if(dx<0){const c=Math.floor(P.x/T);for(let r=top;r<=bot;r++)if(solid(c,r)){P.x=(c+1)*T;P.vx=0;break}}for(const [x,y,w,h] of BEAMS){if(hitRect(P,{x,y,w,h})){P.x=dx>0?x-P.w:x+w;P.vx=0;}}}
+function moveY(dy){P.y+=dy;P.ground=false;const l=Math.floor(P.x/T),r=Math.floor((P.x+P.w-.01)/T);if(dy>0){const row=Math.floor((P.y+P.h)/T);for(let c=l;c<=r;c++)if(solid(c,row)){P.y=row*T-P.h;P.ground=true;break}}else if(dy<0){const row=Math.floor(P.y/T);for(let c=l;c<=r;c++)if(solid(c,row)){P.y=(row+1)*T;P.vy=0;break}}for(const [x,y,w,h] of BEAMS){if(hitRect(P,{x,y,w,h})){if(dy>0){if(P.y+P.h-dy<=y+.5){P.y=y-P.h;P.ground=true}}else if(dy<0){P.y=y+h;P.vy=0}}}}
+function puff(x,y,n=5,col='#e6d4a7'){for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*45,vy:-Math.random()*45-8,life:.35,t:0,c:col,s:2});}
+function sayToast(s,d=2){toast=s;toastT=d;}
+function startDialogue(lines,onDone=null){dialogue={lines,index:0,onDone};dialogueIndex=0;paused=true;}
+function advanceDialogue(){if(!dialogue)return;dialogue.index++;if(dialogue.index>=dialogue.lines.length){const cb=dialogue.onDone;dialogue=null;paused=!!shopOpen;if(cb)cb();}}
+function skipDialogue(){if(!dialogue)return;const cb=dialogue.onDone;dialogue=null;paused=!!shopOpen;if(cb)cb();}
+/* ---------------- PROGRESSION / AREAS ---------------- */
+const HORDES=[
+ {types:[0,0,0],reward:10,label:'Horda 1'},
+ {types:[0,0,0],reward:20,label:'Horda 2'},
+ {types:[0,0,1],reward:30,label:'Horda 3'},
+ {types:[1,1,2],reward:40,label:'Horda 4'},
+ {types:[2,2,2],reward:50,label:'Horda 5'},
+ {types:[1,1,1],reward:60,label:'Horda 6'}
+];
+const HLEN=15*T,SHOPPATH=10*T,TRANS=10*T,FINALPATH=15*T;
+const areas=[];let cursor=0;
+function addArea(type,horde=-1,length=HLEN){areas.push({type,horde,x1:cursor,x2:cursor+length});cursor+=length;}
+/* Área inicial de 20 blocos */
+addArea('tutorial',-1,20*T);
+for(let h=0;h<6;h++){
+ addArea('combat',h,HLEN);
+ addArea('shopPath',h,SHOPPATH);
+ addArea('shop',h,SHOPPATH);
+ if(h===1)addArea('gromp',-1,18*T);
+ else if(h<5)addArea('transition',-1,TRANS);
+}
+addArea('finalPath',-1,FINALPATH);
+addArea('door',-1,4*T);
+const WORLD_END=cursor+W;
+/* ===== OBSTÁCULOS (regras) =====
+   PULO: bloco sólido apoiado no chão (1 ou 2 blocos de altura). Não dá para passar por baixo.
+   ABAIXAR: portão que vai do topo da tela até 10 px acima do chão. Só passa abaixado/deslizando.
+   Onde: tutorial (ensina), transição e caminho da loja (pulo + abaixar), combate (só pulo).
+   Livres: loja, arena do Gromp e caminho final. Espaço mínimo entre obstáculos: 4 blocos. */
+const OBSTACLES=true;
+const hintPts=[];
+(function layoutObstacles(){if(!OBSTACLES)return;
+ const jump=(a,col,hgt=1)=>{const c=Math.round(a.x1/T)+col;for(let i=0;i<hgt;i++)if(c>=0&&c<COLS)map[9-i][c]=2;};
+ const gate=(a,col)=>BEAMS.push([a.x1+col*T,-40,20,190]);
+ for(const a of areas){
+  if(a.type==='tutorial'){jump(a,6);gate(a,11);jump(a,16,2);
+   hintPts.push({x:a.x1+6*T-64,t:'ESPAÇO pula (de novo no ar: pulo duplo)'},{x:a.x1+11*T-64,t:'Segure SHIFT para passar por baixo'},{x:a.x1+16*T-64,t:'Bloco alto: use o pulo duplo'});}
+  else if(a.type==='combat'){jump(a,2);}
+  else if(a.type==='transition'||a.type==='shopPath'){jump(a,2);gate(a,6);}
+ }
+})();
+function areaAt(x){return areas.find(a=>x>=a.x1&&x<a.x2)||areas[areas.length-1];}
+function areaForHorde(h){return areas.find(a=>a.type==='combat'&&a.horde===h);}
+function currentArea(){return areaAt(P.x);}
+function playerInCombat(){return currentArea().type==='combat';}
+function hordeEnemies(h){return enemiesList.filter(e=>e.horde===h);}
+function allHordeDead(h){const es=hordeEnemies(h);return es.length===3&&es.every(e=>e.dead);}
+let currentHorde=0,unlockedHorde=0,coins=0,kills=0,shopUnlocked=false,shopPermanentlyClosed=false,completedHordes=new Set();
+const enemiesList=[];
+const TYPES=[
+ {name:'Guerreiro',w:10,h:12,hp:15,speed:32,damage:.5,color:'#c0392b',coin:0},
+ {name:'Mago',w:10,h:12,hp:10,speed:18,damage:1,color:'#7d4bd1',coin:0},
+ {name:'Canhão',w:16,h:14,hp:20,speed:18,damage:1.5,color:'#8a8f9a',coin:0}
+];
+for(let h=0;h<6;h++){const a=areaForHorde(h),types=HORDES[h].types;for(let i=0;i<3;i++){const x=a.x1+T*(4+i*3);const ty=TYPES[types[i]];enemiesList.push({id:`h${h}e${i}`,horde:h,x,home:x,y:160-ty.h,w:ty.w,h:ty.h,type:types[i],hp:ty.hp,max:ty.hp,dir:-1,cd:1.2+i*.5,dead:false,die:0,flash:0,stun:0,kb:0,active:h===0,patrolMin:a.x1+3*T+2,patrolMax:a.x2-24,slot:i,ret:false});}}
+function spawnHorde(h){currentHorde=h;for(const e of hordeEnemies(h))e.active=true;unlockedHorde=Math.max(unlockedHorde,h);sayToast(`${HORDES[h].label} começou!`,2.5);}
+function nearestEnemy(x,filter=()=>true){let best=null,bd=Infinity;for(const e of enemiesList){if(e.dead||!e.active||!filter(e))continue;const d=Math.abs((e.x+e.w/2)-x);if(d<bd){bd=d;best=e;}}return best;}
+function enemyDrop(e){e.dead=true;e.die=.35;kills++;floatTexts.push({x:e.x,y:e.y,t:0,text:`+${HORDES[e.horde].reward}`});if(!e.lastHitByAlly){coins+=HORDES[e.horde].reward;if(items.autocura)P.hp=Math.min(P.maxHp,P.hp+.5);}snd(850,.1);puff(e.x+e.w/2,e.y,8,'#f2c230');if(allHordeDead(e.horde)){completedHordes.add(e.horde);sayToast(`${HORDES[e.horde].label} derrotada!`,2.5);}}
+/* ---------------- ITENS / LOJA ---------------- */
+const SHOP_ITEMS=[
+ {id:'area',name:'Espada de Dano em Área',price:30,desc:'Um golpe pode atingir até 2 inimigos.'},
+ {id:'autocura',name:'Autocura',price:60,desc:'Cura meio coração por abate seu e aumenta dano da espada para 5.'},
+ {id:'peitoral',name:'Peitoral de Proteção',price:90,desc:'+2 corações máximos e -25% dano de canhões.'},
+ {id:'adaga',name:'Adaga da Maldade',price:120,desc:'Aumenta a velocidade dos golpes.'},
+ {id:'bota',name:'Bota Babadeira',price:150,desc:'Aumenta a velocidade de movimento.'},
+ {id:'pocao',name:'Poção do Matador de Monstros',price:150,desc:'+25% dano e resistência contra o chefe final.'}
+];
+const items={area:false,autocura:false,peitoral:false,adaga:false,bota:false,pocao:false};
+let shopHorde=-1,shopAreaActive=false;
+function allItemsBought(){return SHOP_ITEMS.every(i=>items[i.id]);}
+function openShop(){const a=currentArea();if(a.type!=='shop'||!allHordeDead(a.horde)){sayToast('A loja não está disponível aqui.',1.5);return;}shopOpen=true;paused=true;}
+function closeShop(){shopOpen=false;paused=!!dialogue;}
+function buyItem(id){const it=SHOP_ITEMS.find(x=>x.id===id);if(!it||items[id]||coins<it.price)return;coins-=it.price;items[id]=true;if(id==='peitoral'){P.maxHp=12;P.hp=Math.min(12,P.hp+2);}sayToast(`${it.name} comprado!`,2);snd(700,.12);if(allItemsBought())sayToast('Todos os 6 itens comprados!',3);}
+function shopCanBuy(){return currentArea().type==='shop'&&shopAreaActive&&!shopPermanentlyClosed;}
+function updateShopProgress(){const a=currentArea();if(a.type==='shopPath'){const h=a.horde;if(allHordeDead(h)){shopUnlocked=true;shopAreaActive=true;shopHorde=h;}}}
+/* ---------------- GROMP ---------------- */
+let gromp=null,grompDone=false,grompTriggered=false,grompState='hidden',grompAttack='',grompTimer=0,grompHP=100,grompMax=100,grompAttacksSeen=new Set(),grompInv=0,packState='none',cardIndex=0;
+function triggerGromp(){if(grompTriggered||grompDone)return;grompTriggered=true;grompState='intro';grompTimer=0;grompHP=100;grompAttacksSeen.clear();startDialogue(['Cuidado... tem alguma coisa escondida nessa moita!','Pressione C para investigar.']);}
+function startGrompFight(){grompState='fight';grompTimer=1.5;grompAttack='';sayToast('Gromp apareceu!',2);}
+function grompHit(){if(grompState!=='fight'||grompInv>0)return;grompHP-=10;grompInv=.25;puff(gromp.x+20,gromp.y,8,'#b58cff');if(grompHP<=0){grompHP=0;grompState='dead';grompDone=true;startDialogue(['Olha só! Você conseguiu derrotar o Gromp! Até que você não é tão ruim assim, amor... Hihihi.'],()=>{packState='waiting';sayToast('Pressione C para abrir o baú.',3);});}}
+function updateGromp(dt){if(grompState==='hidden')return;grompTimer-=dt;grompInv-=dt;if(grompState==='intro'&&grompTimer<=0){gromp={x:areaAt(P.x).x1+90,y:128,w:34,h:32};startGrompFight();}if(grompState==='fight'){if(!grompAttack&&grompTimer<=0){const seq=['tongue','leap','poison'];grompAttack=seq[grompAttacksSeen.size%3];grompAttacksSeen.add(grompAttack);grompTimer=2.3;}if(grompAttack&&grompTimer<=0){if(grompAttack==='tongue'){if(Math.abs(P.x-gromp.x)<44&&P.y+P.h>gromp.y+8)hurt(1,Math.sign(P.x-gromp.x)||1);}else if(grompAttack==='leap'){if(Math.abs(P.x-gromp.x)<35)hurt(1.5,Math.sign(P.x-gromp.x)||1);}else{shots.push({x:gromp.x+gromp.w/2,y:150,vx:(P.x<gromp.x?-1:1)*75,life:2,dmg:1.5,purple:true});}grompAttack='';grompTimer=1.4;}if(grompAttacksSeen.size===3&&grompTimer<0)grompTimer=1.4;} }
+function drawGromp(){if(grompState==='hidden'||!gromp)return;const x=gromp.x-cam,y=gromp.y;R(x,y+12,34,20,'#568d48');R(x+4,y+3,26,16,'#6eaa58');R(x+8,y,18,10,'#7fc66a');R(x+9,y+5,4,4,'#f4e8a0');R(x+22,y+5,4,4,'#f4e8a0');R(x+10,y+6,2,2,'#211a28');R(x+23,y+6,2,2,'#211a28');R(x+13,y+13,10,3,'#392333');R(x+13,y+14,10,1,'#fff');R(x-2,y-7,38,3,'#3d173f');R(x-2,y-7,38*grompHP/grompMax,3,'#b56cff');}
+function drawPack(){if(packState==='waiting'||packState==='open'){R(W/2-22,H/2-17,44,34,'#e5b94f');R(W/2-18,H/2-13,36,26,'#9a4e9b');R(W/2-4,H/2-17,8,34,'#f4d77b');g.fillStyle='#fff';g.font='7px Verdana,Tahoma,sans-serif';g.textAlign='center';g.fillText(packState==='waiting'?'BAÚ / PACOTE':'CLIQUE PARA REVELAR',W/2,H/2+27);g.textAlign='left';}}
+/* ---------------- ALIADOS ---------------- */
+const ALLY_TYPES={
+ warrior:{name:'Guerreiro aliado',hp:25,max:25,damage:2,interval:1.5,range:1.5*T,color:'#e2bd8a',priority:0},
+ mage:{name:'Mago aliado',hp:25,max:25,damage:2,interval:2.5,range:5*T,color:'#9c7bdf',priority:1},
+ cannon:{name:'Canhão aliado',hp:30,max:30,damage:3,interval:4,range:8*T,color:'#9ba8bc',priority:2}
+};
+let allies=[],alliesSummoned=false,allyCanSummon=false,allyRetreat=false;
+function summonAllies(){if(!allyCanSummon||allies.length||alliesSummoned){sayToast('As tropas não estão disponíveis.',1.5);return;}allies=['warrior','mage','cannon'].map((type,i)=>({type,x:P.x-(i+1)*2*T,y:146,w:12,h:14,hp:ALLY_TYPES[type].hp,max:ALLY_TYPES[type].max,cd:0,target:null,dead:false,mode:'follow'}));alliesSummoned=true;sayToast('Tropas aliadas convocadas!',2);snd(520,.15);}
+function allyTarget(a){const spec=ALLY_TYPES[a.type];let target=nearestEnemy(a.x+6,e=>Math.abs(e.x-a.x)<=spec.range&&e.horde===currentHorde);if(a.type==='warrior')target=nearestEnemy(a.x+6,e=>!e.dead&&e.active&&e.horde===currentHorde&&e.type===0&&Math.abs(e.x-a.x)<=spec.range)||nearestEnemy(a.x+6,e=>e.active&&e.horde===currentHorde&&Math.abs(e.x-a.x)<=spec.range);if(a.type==='mage')target=nearestEnemy(a.x+6,e=>e.type===1&&e.horde===currentHorde&&Math.abs(e.x-a.x)<=spec.range)||nearestEnemy(a.x+6,e=>e.active&&e.horde===currentHorde&&Math.abs(e.x-a.x)<=spec.range);if(a.type==='cannon')target=nearestEnemy(a.x+6,e=>e.type===2&&e.horde===currentHorde&&Math.abs(e.x-a.x)<=spec.range)||nearestEnemy(a.x+6,e=>e.active&&e.horde===currentHorde&&Math.abs(e.x-a.x)<=spec.range);return target;}
+function updateAllies(dt){if(allyRetreat||!allies.length)return;for(let i=0;i<allies.length;i++){const a=allies[i];if(a.dead)continue;const spec=ALLY_TYPES[a.type];a.cd-=dt;const target=allyTarget(a);if(target){a.target=target;a.mode='attack';const dx=(target.x-a.x);if(Math.abs(dx)>Math.max(12,spec.range*.55))a.x+=Math.sign(dx)*Math.min(Math.abs(dx),45*dt);if(a.cd<=0&&Math.abs(dx)<=spec.range){target.hp-=spec.damage;target.lastHitByAlly=true;a.cd=spec.interval;puff(target.x+5,target.y,3,'#d9c2ff');if(target.hp<=0)enemyDrop(target);}}else{a.target=null;a.mode='follow';const behind=P.face>0?P.x-(i+1)*2*T:P.x+(i+1)*2*T;const dx=behind-a.x;if(Math.abs(dx)>5)a.x+=Math.sign(dx)*Math.min(Math.abs(dx),Math.abs(dx)>70?95:52*dt);}}}
+function allyDamage(a,d){a.hp-=d;if(a.hp<=0){a.hp=0;a.dead=true;}if(allies.every(x=>x.dead)){allies=[];alliesSummoned=false;}}
+function retreatAllies(){if(!allies.length)return;allyRetreat=true;for(const a of allies)a.retreatX=a.x+(P.x<a.x?80:-80);}
+function restoreAllies(){allyRetreat=false;allies=[];alliesSummoned=false;allyCanSummon=true;}
+/* ---------------- DANO / MINIONS ---------------- */
+function hurt(d,sx=1,source='normal'){if(P.inv>0||P.dead)return;const sz=currentArea().type;if(sz==='shop'||sz==='shopPath')return;if(source==='cannon'&&items.peitoral)d*=.75;P.hp-=d;P.inv=1.2;P.vx=sx*95;P.vy=-110;snd(110,.2,'sawtooth');puff(P.x+5,P.y+6,6,'#e84b5a');if(P.hp<=0){P.hp=0;P.dead=true;}}
+function revive(){P.hp=P.maxHp;P.dead=false;P.x=cp.x;P.y=cp.y;P.vx=P.vy=0;P.inv=1.5;P.crouch=false;P.h=14;P.sl=0;paused=!!(dialogue||shopOpen);shots.length=0;for(const e of enemiesList)if(!e.dead&&e.active){e.hp=e.max;e.x=e.home;e.stun=0;e.kb=0;}}
+function swordDamage(){return items.autocura?5:3;}
+function updateEnemies(dt){for(const e of enemiesList){if(e.dead){e.die-=dt;continue;}if(!e.active||!playerInCombat()||e.horde!==currentArea().horde)continue;e.flash-=dt;e.cd-=dt;e.stun-=dt;e.atk-=dt;const spec=TYPES[e.type],dx=(P.x+5)-(e.x+e.w/2),ad=Math.abs(dx),near=ad<260&&Math.abs(P.y-e.y)<45;
+ if(Math.abs(e.kb)>5){const nx=e.x+e.kb*dt;if(nx>=e.patrolMin&&nx<=e.patrolMax)e.x=nx;e.kb*=.8;}else e.kb=0;
+ if(e.stun>0)continue;
+ if(e.type===0){e.dir=Math.sign(dx)||1;const stopD=16+e.slot*13;if(near&&ad>stopD){e.x=clamp(e.x+e.dir*spec.speed*dt,e.patrolMin,e.patrolMax);}
+  if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.atk=.18;if(ad<28&&Math.abs(P.y-e.y)<30&&!P.crouch)hurt(spec.damage,Math.sign(dx)||1);}}
+  else if(e.cd<=0&&near&&ad<26){e.cd=1.4;e.wind=.3;}}
+ else if(e.type===1){if(near){e.dir=Math.sign(dx)||1;if(ad<3*T)e.x=clamp(e.x-e.dir*spec.speed*.7*dt,e.patrolMin,e.patrolMax);else if(ad>6*T)e.x=clamp(e.x+e.dir*spec.speed*.8*dt,e.patrolMin,e.patrolMax);if(e.cd<=0&&ad<8*T){e.cd=2.5;shots.push({x:e.x+5,y:e.y+1,vx:e.dir*75,life:2,dmg:1,type:'mage'});}}}
+ else{if(near){e.dir=Math.sign(dx)||1;if(ad<5*T)e.x=clamp(e.x-e.dir*spec.speed*.7*dt,e.patrolMin,e.patrolMax);else if(ad>8*T)e.x=clamp(e.x+e.dir*spec.speed*.8*dt,e.patrolMin,e.patrolMax);if(e.cd<=0&&ad<10*T){e.cd=4;shots.push({x:e.x+e.w/2,y:e.y+3,vx:e.dir*55,life:3,dmg:1.5,type:'cannon'});}}}
+ if(!near){e.x=clamp(e.x+e.dir*spec.speed*.25*dt,e.patrolMin,e.patrolMax);if(e.x===e.patrolMin||e.x===e.patrolMax)e.dir*=-1;}
+ for(const o of enemiesList){if(o===e||o.dead||!o.active||o.horde!==e.horde)continue;const sep=(e.x+e.w/2)-(o.x+o.w/2);if(Math.abs(sep)<13)e.x=clamp(e.x+(sep===0?(e.slot<o.slot?-1:1):Math.sign(sep))*45*dt,e.patrolMin,e.patrolMax);}
+ if(hitRect(P,e))hurt(spec.damage,Math.sign(dx)||1,e.type===2?'cannon':'normal');
+ }
+}
+function playerAttack(){const hb={x:P.face>0?P.x+P.w:P.x-30,y:P.y-2,w:30,h:P.h+4};let hit=0;for(const e of enemiesList){if(e.dead||!e.active||!playerInCombat()||e.horde!==currentArea().horde||P.hit.has(e)||!hitRect(hb,e))continue;P.hit.add(e);e.hp-=swordDamage();e.flash=.12;e.kb=P.face*(e.type===2?70:130);e.stun=.18;hit++;puff(e.x+e.w/2,e.y+5,4,'#fff3a0');if(e.hp<=0)enemyDrop(e);if(!items.area||hit>=2)break;}if(grompState==='fight'&&gromp&&hitRect(hb,gromp))grompHit();}
+function checkHordeProgress(){for(let h=0;h<6;h++){if(completedHordes.has(h))continue;if(allHordeDead(h)){completedHordes.add(h);if(h<5){const shop=areas.find(a=>a.type==='shop'&&a.horde===h);shopAreaActive=true;shopHorde=h;}if(h===1&&!grompDone){grompState='hidden';}if(h<5&&h+1>unlockedHorde&&h!==1){/* next horde unlocked after its preceding transition */}}}}
+const cp={x:40,y:146};
+let wasSafe=false;
+function updateAreas(){const ca=currentArea();for(const h of hintPts)if(!h.done&&P.x>h.x&&P.x<h.x+70){h.done=true;sayToast(h.t,3);}const safe=ca.type==='shop'||ca.type==='shopPath';if(safe&&!wasSafe)sayToast('Área segura',2);wasSafe=safe;if(['combat','shop','gromp'].includes(ca.type))cp.x=ca.x1+24;if(ca.type==='combat'&&ca.horde>=0&&!completedHordes.has(ca.horde)){const es=hordeEnemies(ca.horde);if(es.length&&es.every(e=>!e.active))spawnHorde(ca.horde);}}
+/* ---------------- INPUT / INTERAÇÃO ---------------- */
+let spacePrev=false,jPrev=false,cPrev=false,vPrev=false,pPrev=false,enterPrev=false;
+function interact(){const a=currentArea();if(a.type==='gromp'&&!grompTriggered){triggerGromp();return;}if(packState==='waiting'||packState==='open'){packNext();return;}if(a.type==='door'&&allItemsBought()){sayToast('A porta final será ativada em uma próxima atualização.',3);}}
+function update(dt){t+=dt;toastT-=dt;P.inv-=dt;if(toastT<=0)toast='';if(P.dead){if(keys.Enter&&!enterPrev)revive();enterPrev=!!keys.Enter;return;}if(paused)return;
+ const want=!!(keys.ShiftLeft||keys.ShiftRight||keys.ArrowDown||keys.KeyS);if(want&&!P.crouch){P.crouch=true;P.y+=6;P.h=8;if(P.ground&&Math.abs(P.vx)>30){P.sl=.45;P.sd=P.face;}}else if(!want&&P.crouch&&canStand()){P.crouch=false;P.y-=6;P.h=14;P.sl=0;}
+ const dir=(right()?1:0)-(left()?1:0),acc=900;if(dir){P.vx+=dir*acc*dt;P.face=dir;}else P.vx-=Math.sign(P.vx)*Math.min(Math.abs(P.vx),1100*dt);
+ const max=P.crouch?42:(items.bota?115:95);P.vx=clamp(P.vx,-max,max);if(P.sl>0){P.sl-=dt;if(P.ground&&P.crouch)P.vx=P.sd*(42+78*Math.max(0,P.sl)/.45);else P.sl=0;}
+ const sp=!!keys.Space;if(sp&&!spacePrev)P.buf=.12;spacePrev=sp;P.buf-=dt;P.coyote=P.ground?.1:P.coyote-dt;if(P.ground)P.extra=1;if(P.buf>0&&P.coyote>0){P.vy=-255;P.buf=0;P.coyote=0;puff(P.x+5,P.y+P.h,3);}else if(P.buf>0&&P.extra>0){P.vy=-235;P.extra--;P.buf=0;puff(P.x+5,P.y+P.h,5);}if(!sp&&P.vy<-90)P.vy=-90;P.vy=Math.min(P.vy+700*dt,360);
+ const j=!!keys.KeyJ;P.cd-=dt;P.atk-=dt;if(j&&!jPrev&&P.cd<=0&&!P.crouch){P.atk=.2;P.cd=items.adaga?.25:.4;P.hit.clear();playerAttack();}jPrev=j;
+ const c=!!keys.KeyC;if(c&&!cPrev)interact();cPrev=c;
+ const v=!!keys.KeyV;if(v&&!vPrev)summonAllies();vPrev=v;
+ const p=!!keys.KeyP;if(p&&!pPrev){if(shopOpen)closeShop();else openShop();}pPrev=p;
+ if(keys.Escape&&shopOpen)closeShop();
+ moveX(P.vx*dt);moveY(P.vy*dt);if(P.ground)P.vy=0;
+ P.anim+=Math.abs(P.vx)*dt*.18;
+ if(P.ground&&Math.abs(P.vx)>20){P.step+=Math.abs(P.vx)*dt;if(P.step>9){P.step=0;puff(P.x+5,P.y+P.h,1);}}
+ parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=50*dt;});for(let i=parts.length-1;i>=0;i--)if(parts[i].t>parts[i].life)parts.splice(i,1);
+ updateEnemies(dt);updateAllies(dt);updateGromp(dt);updateShopProgress();updateAreas();
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.life-=dt;const sa=areaAt(s.x).type;if(sa==='shop'||sa==='shopPath')s.life=0;if(s.life>0&&s.x>P.x&&s.x<P.x+P.w&&s.y>P.y&&s.y<P.y+P.h-3){hurt(s.dmg,s.vx>0?1:-1,s.type==='cannon'?'cannon':'normal');s.life=0;}if(s.life<=0)shots.splice(i,1);}
+ for(const a of allies){if(a.retreatX!==undefined){a.x+=Math.sign(a.retreatX-a.x)*60*dt;if(Math.abs(a.retreatX-a.x)<5)a.dead=true;}}
+ if(allyRetreat&&allies.every(a=>a.dead))restoreAllies();
+ floatTexts.forEach(f=>f.t+=dt);while(floatTexts.length&&floatTexts[0].t>1)floatTexts.shift();
+ const target=P.x+P.w/2-W/2+P.face*18;cam+=(target-cam)*Math.min(1,dt*5);cam=clamp(cam,0,COLS*T-W);
+}
+
+/* ---------------- DESENHO ---------------- */
+function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#252c4b');gr.addColorStop(1,'#718b78');g.fillStyle=gr;g.fillRect(0,0,W,H);for(let i=0;i<8;i++){const x=((i*59-cam*.18)%420+420)%420-40;R(x,42+(i%3)*10,25,5,'#ffffff22');}for(let i=-1;i<10;i++){const x=Math.round(i*52-(cam*.55%52)),h=40+(i%3)*9;R(x+14,150-h/3,5,h/3+30,'#44352f');for(let k=0;k<4;k++)R(x+16-(18-k*4)/2,150-h/3-k*8-6,18-k*4,9,k%2?'#254e3d':'#31654a');}}
+function tiles(){const c0=Math.floor(cam/T),c1=c0+22;for(let c=c0;c<=c1&&c<COLS;c++)for(let r=0;r<ROWS;r++){const v=map[r][c];if(!v)continue;const x=c*T-cam,y=r*T;if(v===1){const t2=areaAt(c*T+8).type,sf=t2==='shop'||t2==='shopPath';R(x,y,T,T,sf?'#8a7658':'#705039');R(x,y,T,5,sf?'#e2c97a':'#478d50');R(x+3,y+8,3,3,sf?'#6a5a42':'#4f392b');}else{R(x,y,T,T,'#88899b');R(x,y, T,2,'#c2c1d0');R(x,y+T-2,T,2,'#55576b');}}}
+function drawBeams(){for(const [bx,by,bw,bh] of BEAMS){const x=bx-cam;if(x>W||x+bw<0)continue;const bot=by+bh;R(x,0,bw,bot,'#60432d');for(let k=4;k<bw;k+=6)R(x+k,0,1,bot,'#4a3322');R(x,bot-6,bw,6,'#3d2a1b');R(x,bot-3,bw,3,'#4a9850');R(x-2,bot-8,2,8,'#3d2a1b');R(x+bw,bot-8,2,8,'#3d2a1b');}}
+function drawPlayer(){const x=Math.round(P.x-cam),y=Math.round(P.y),f=P.face,moving=P.ground&&Math.abs(P.vx)>10,ph=moving?Math.floor(P.anim)%2:0;const X=(dx,w)=>f>0?x+dx:x+P.w-dx-w;if(P.crouch&&P.sl>0){R(X(5,6),y+5,6,3,'#343044');R(X(10,2),y+5,2,3,'#222');R(X(0,6),y+2,6,5,'#2e6fd6');R(X(0,6),y+6,6,1,'#c9a227');R(X(0,4),y-1,4,4,'#f2c9a0');R(X(0,5),y-2,5,2,'#30232a');if(P.atk>0)R(f>0?x+10:x-22,y+3,22,2,'#e3e9f1');return;}
+ if(P.crouch){R(X(2,6),y+7,6,1,'#343044');R(x+1,y+4,8,3,'#2e6fd6');R(x+1,y+6,8,1,'#c9a227');R(x+1,y,8,4,'#f2c9a0');R(x,y-1,10,2,'#30232a');if(P.atk>0)R(f>0?x+9:x-21,y+3,22,2,'#e3e9f1');else R(X(8,2),y+1,2,6,'#dfe8f0');return;}R(X(2,3),y+10,3,4,'#343044');R(X(5,3),y+10+(ph?0:1),3,4,'#343044');R(x+1,y+4,8,6,'#2e6fd6');R(x+1,y+9,8,1,'#c9a227');R(x+1,y,8,5,'#f2c9a0');R(x,y-1,10,3,'#30232a');if(P.atk>0){const sx=f>0?x+8:x-28;R(sx,y+5,28,3,'#e3e9f1');R(sx+(f>0?25:0),y+3,3,6,'#fff');}else R(X(8,2),y+5,2,8,'#dfe8f0');}
+function drawEnemy(e){if(e.dead&&e.die<=0)return;if(!e.active&&!e.dead)return;const x=Math.round(e.x-cam),y=Math.round(e.y);if(x>W+25||x<-25)return;g.globalAlpha=e.dead?Math.max(0,e.die/.35):1;const c=e.flash>0?'#fff':TYPES[e.type].color;if(e.type===0){R(x+2,y+8,3,4,'#382b29');R(x+6,y+8,3,4,'#382b29');R(x+1,y+4,9,7,c);R(x+2,y+1,6,4,'#e8c69e');R(x+1,y-1,8,3,'#8b1a12');}else if(e.type===1){R(x+1,y+4,8,8,c);R(x+2,y+1,6,4,'#e8c69e');R(x+1,y-2,8,3,'#4b2a8a');R(x+8,y+2,3,3,'#8fe0ff');}else{R(x,y+4,16,8,c);R(x+1,y+11,4,3,'#444');R(x+11,y+11,4,3,'#444');R(x+3,y,10,5,'#6a6f7a');R(x+6,y+1,2,2,'#ffd54a');}
+ if(e.type===0){if(e.wind>0)R(x+(e.dir>0?11:-7),y+3,5,2,'#ffd54a');if(e.atk>0)R(x+(e.dir>0?10:-12),y+4,12,3,'#ffe9a8');}
+ if(!e.dead){R(x,y-6,e.w,3,'#351c2b');R(x,y-6,e.w*e.hp/e.max,3,'#e34b58');}g.globalAlpha=1;}
+function drawAllies(){for(const a of allies){if(a.dead)continue;const x=a.x-cam,y=a.y;const c=a.type==='warrior'?'#e5c08d':a.type==='mage'?'#a58bea':'#9da9bd';R(x+2,y+4,9,9,c);R(x+3,y,7,5,'#f1d0ad');R(x+1,y+12,4,3,'#373044');R(x+8,y+12,4,3,'#373044');R(x,y-5,14,2,'#321d34');R(x,y-5,14*a.hp/a.max,2,'#72d68b');}}
+function drawGromp(){if(grompState==='hidden'||!gromp)return;const x=gromp.x-cam,y=gromp.y;R(x,y+12,34,20,'#568d48');R(x+4,y+3,26,16,'#6eaa58');R(x+8,y,18,10,'#7fc66a');R(x+9,y+5,4,4,'#f4e8a0');R(x+22,y+5,4,4,'#f4e8a0');R(x+10,y+6,2,2,'#211a28');R(x+23,y+6,2,2,'#211a28');R(x+13,y+13,10,3,'#392333');R(x-2,y-7,38,3,'#3d173f');R(x-2,y-7,38*grompHP/grompMax,3,'#b56cff');}
+function drawShop(){for(const a of areas){if(a.type!=='shop')continue;const sx=a.x1+(a.x2-a.x1)/2-19-cam;if(sx<-60||sx>W+60)continue;g.save();g.translate(0,16);R(sx,126,38,18,'#65452e');R(sx-3,121,44,6,'#b58b55');R(sx+5,108,5,13,'#8b5d38');R(sx+27,108,5,13,'#8b5d38');R(sx+12,110,14,10,'#9b73c4');R(sx+15,104,8,7,'#e6c98c');g.restore();}}
+function drawEnvironment(){bg();tiles();drawBeams();drawShop();for(const e of enemiesList)drawEnemy(e);for(const s of shots){R(s.x-cam-2,s.y-2,5,5,s.type==='cannon'?'#d5d8e2':s.purple?'#a45bff':'#8fe0ff');}drawGromp();drawAllies();for(const p of parts){g.globalAlpha=1-p.t/p.life;R(p.x-cam,p.y,p.s,p.s,p.c||'#fff');}g.globalAlpha=1;drawPlayer();}
+function drawHUD(){for(let i=0;i<Math.ceil(P.maxHp);i++){const x=6+i*9;R(x,166,6,6,'#3b2a3f');if(P.hp>=i+1)R(x,166,6,6,'#e8404f');else if(P.hp>=i+.5)R(x,166,3,6,'#e8404f');}R(6,6,6,6,'#f2c230');u.font='bold 9px Verdana,Tahoma,sans-serif';u.textBaseline='top';u.fillStyle='#fff';if(!shopOpen)u.fillText(coins,15,5);if(!shopOpen)u.fillText(`Minions ${kills}/18`,6,17);const h=HORDES[Math.min(currentHorde,5)];if(!shopOpen)u.fillText(h.label,6,28);if(toastT>0&&!shopOpen){u.textAlign='center';u.fillStyle='#fff';u.fillText(toast,W/2,40);u.textAlign='left';}for(let i=0;i<6;i++){const x=W/2-38+i*13;R(x,167,11,11,'#ffffff66');R(x+1,168,9,9,items[SHOP_ITEMS[i].id]?'#b28b43':'#241d2e');}for(let i=0;i<3;i++){const sx=W-14-i*13;R(sx+3,166,2,7,'#4a4458');R(sx,171,8,2,'#4a4458');R(sx+3,173,2,4,'#4a4458');}
+if(P.dead){R(0,0,W,H,'#000c');g.fillStyle='#fff';g.textAlign='center';g.fillText('Você caiu! Aperte ENTER para recomeçar',W/2,88);g.textAlign='left';}}
+function drawDialogue(){if(!dialogue)return;R(4,112,312,64,'#171222');R(6,114,308,60,'#59456d');R(8,116,304,56,'#211b2b');u.fillStyle='#fff';u.font='8px Verdana,Tahoma,sans-serif';u.textBaseline='top';const text=dialogue.lines[dialogue.index]||'';wrapText(text,15,126,290,11);u.fillStyle='#e5c9ff';u.fillText('ESPAÇO continua · ESC pula',165,164);}
+function wrapText(text,x,y,maxW,lineH){const words=text.split(' ');let line='',yy=y;for(const word of words){const test=line?line+' '+word:word;if(u.measureText(test).width>maxW&&line){u.fillText(line,x,yy);line=word;yy+=lineH;}else line=test;}if(line)u.fillText(line,x,yy);}
+function drawShopUI(){if(!shopOpen)return;R(18,8,284,164,'#171222');R(20,10,280,160,'#5b466f');R(23,13,274,154,'#211b2b');u.fillStyle='#fff';u.font='bold 10px Verdana,Tahoma,sans-serif';u.fillText('LOJA DE RUNETERRA',34,20);u.font='8px Verdana,Tahoma,sans-serif';u.fillText(`Moedas: ${coins}`,230,20);SHOP_ITEMS.forEach((it,i)=>{const y=36+i*20;u.fillStyle=items[it.id]?'#7ed69a':'#fff';u.fillText(`${i+1}. ${it.name}`,32,y);u.fillStyle='#e8c77c';u.fillText(`${it.price} moedas`,218,y);u.fillStyle='#bdb3c9';u.fillText(it.desc,40,y+8);});u.fillStyle='#e5c9ff';u.fillText('Pressione 1–6 para comprar · ESC/P para fechar',32,156);}
+function drawPackUI(){if(packState==='waiting'||packState==='open'){R(90,38,140,104,'#171222');R(94,42,132,96,'#5b466f');u.fillStyle='#fff';u.textAlign='center';u.font='9px Verdana,Tahoma,sans-serif';u.fillText(packState==='waiting'?'PACOTE DE CARTAS':'REVELAÇÃO DAS CARTAS',160,50);if(packState==='waiting'){R(137,68,46,55,'#d8a83f');R(143,74,34,43,'#a6539d');R(154,68,10,55,'#f1d37b');u.fillText('CLIQUE / C',160,130);}else{for(let i=0;i<3;i++){const x=105+i*38;R(x,67,48,58,i===cardIndex?'#e9d7a4':'#71627c');R(x+3,70,42,52,i===cardIndex?'#76529b':'#4d4058');}u.fillStyle='#fff';u.fillText(`Carta ${Math.min(cardIndex+1,3)} de 3 — C ou clique`,160,134);}u.textAlign='left';}}
+function draw(){drawEnvironment();drawHUD();drawDialogue();drawShopUI();drawPackUI();}
+/* ---------------- LOJA E CARTAS: CONTROLES ---------------- */
+addEventListener('keydown',e=>{if(shopOpen&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')){closeShop();pPrev=true;return;}if(shopOpen&&e.code.startsWith('Digit')){const n=Number(e.code.slice(5));if(n>=1&&n<=6)buyItem(SHOP_ITEMS[n-1].id);}if(dialogue&&!e.repeat&&e.code==='Space'){e.preventDefault();advanceDialogue();spacePrev=true;}if(dialogue&&!e.repeat&&e.code==='Escape'){skipDialogue();spacePrev=true;}});
+function packNext(){if(packState==='waiting'){packState='open';return;}if(packState==='open'){cardIndex++;if(cardIndex>=3){packState='none';allyCanSummon=true;startDialogue(['Prontinho! Sua habilidade de convocar tropas foi desbloqueada. Pressione V quando quiser chamá-las.']);}}}
+cv.addEventListener('click',packNext);
+/* Loja é acionada por P. Progressão e áreas seguras são controladas por estado. */
+function frame(n){const dt=Math.min(.033,(n-last)/1000);last=n;if(!paused)update(dt);uiReset();draw();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+/* Tutorial inicial, em sequência, antes do jogador avançar. */
+setTimeout(()=>startDialogue(['Seja bem vindo a fase 1','Essa fase é baseada no jogo que você mais joga na vida, então você nao deve ter dificuldade','Ao passar por certas moitas, ao aparecer um símbolo (ilustração do símbolo !), você deve usar a tecla C para verificar o que tem lá dentro.','Também, ao andar pelo mapa, aparecerão minions, ao derrotados, te darão moedas, que deverão ser usadas pra comprar itens na loja','Pra acessar a loja, pressione P','Pra passar para a próxima fase, você deve ter todos os 6 itens.']),350);
+</script>
+</body>
+</html>

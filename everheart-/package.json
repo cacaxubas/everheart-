@@ -1,0 +1,7 @@
+{
+  "name": "everheart",
+  "version": "0.1.0",
+  "description": "Everheart (Runeterra do Amor): jogo de plataforma 2D em pixel art, feito como presente.",
+  "private": true,
+  "scripts": { "test": "node tests/run-all.js" }
+}

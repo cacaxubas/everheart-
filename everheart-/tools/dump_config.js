@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm');
+const html=fs.readFileSync(require('path').join(__dirname,'..','src','index.html'),'utf8');
+const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const H={keydown:[],keyup:[]};let raf=null;
+const ctx=new Proxy(function(){},{get:()=>()=>{},set:()=>true});
+const cv={getContext:()=>ctx,addEventListener(){}};
+const sb={document:{getElementById:()=>cv},addEventListener:()=>{},performance:{now:()=>0},requestAnimationFrame:f=>{raf=f},setTimeout,window:{},Math,Set,Array,Number,Object,console};
+vm.createContext(sb);vm.runInContext(code,sb);
+const E=s=>vm.runInContext(s,sb);
+console.log('HORDES',JSON.stringify(E('HORDES')));
+console.log('SHOP',JSON.stringify(E('SHOP_ITEMS')));
+console.log('TYPES',JSON.stringify(E('TYPES.map(t=>({n:t.name,hp:t.hp,dmg:t.damage,sp:t.speed,beat:t.beat,rec:t.rec,gap:t.gap}))')));
+console.log('ALLY',JSON.stringify(E('ALLY_TYPES')));
+console.log('GROMP',JSON.stringify(E('GROMP_CFG')));
+console.log('AREAS',E("areas.map(a=>a.type+(a.horde>=0?a.horde:'')+':'+a.x1+'-'+a.x2).join(' ')"));
+console.log('P',E('P.maxHp'),'items',JSON.stringify(E('Object.keys(items)')));
