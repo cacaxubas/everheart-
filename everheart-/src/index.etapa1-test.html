@@ -587,72 +587,40 @@ function drawStand(x,y,f,X){
    Renderiza o personagem em pixel clusters. A hitbox P (10x14) e toda a física
    continuam intactas; o sprite é maior apenas visualmente. */
 function drawKaynSprite(){
- const f=P.face||1, moving=P.ground&&Math.abs(P.vx)>10, run=Math.abs(P.vx)>115;
- const phase=PA.ph, step=moving?Math.sin(phase):0, bob=moving?Math.round(Math.abs(Math.cos(phase))*1.2):Math.round(Math.sin(t*2.2)*.45);
- const jump=!P.ground&&!P.crouch, crouch=P.crouch, attack=P.atk>0;
- const baseX=Math.round(P.x-cam)-7, floor=Math.round(P.y+P.h), top=floor-(crouch?22:31)+bob;
- const X=(dx,w)=>f>0?baseX+dx:baseX+23-dx-w;
- const px=(dx,dy,w,h,c)=>R(X(dx,w),top+dy,w,h,c);
- const line=(dx,dy,w,h,c)=>R(baseX+(f>0?dx:23-dx-w),top+dy,w,h,c);
- const skin='#d9a58f',skinHi='#f0c2a7',hair='#111321',hairMid='#25283c',hairHi='#46516c';
- const coat='#252638',coatHi='#41445c',red='#a52d42',redHi='#e04a5a',metal='#8792a7',metalHi='#d4d9e4',boot='#171925',gold='#c6a15c';
- // Foice: haste escura e lâmina curva, sempre legível atrás do corpo.
- const sy=jump?2:4;
- line(f>0?17:3,sy,2,23,'#493c50');line(f>0?18:4,sy-1,1,24,'#9a7d78');
- line(f>0?18:4,sy-3,2,3,'#d1b7a2');
- if(f>0){
-   line(17,1,4,3,metal);line(19,-1,4,3,metalHi);line(21,-3,3,3,'#e4dce4');
-   line(20,-4,5,2,'#a52d42');line(18,3,3,2,red);
- }else{
-   line(2,1,4,3,metal);line(0,-1,4,3,metalHi);line(-1,-3,3,3,'#e4dce4');
-   line(2,-4,5,2,'#a52d42');line(3,3,3,2,red);
- }
- // Cabelo comprido em mechas pontiagudas.
- px(6,0,11,5,hair);px(5,2,13,3,hairMid);px(4,4,5,9,hair);px(15,4,5,10,hair);
- px(3,10,4,8,hairMid);px(16,11,4,8,hairMid);px(4,17,3,6,hair);
- px(17,18,3,7,hair);px(5,22,2,4,hairMid);px(18,23,2,4,hairMid);
- px(8,1,6,1,hairHi);px(6,3,2,2,hairHi);
- // Pernas animadas com poses alternadas; no ar ficam recolhidas.
- const stride=jump?0:(moving?Math.round(step*(run?4:2)):0);
- if(crouch){
-   px(5,23,8,4,boot);px(12,22,7,4,boot);px(5,22,7,1,metal);px(13,21,6,1,metal);
- }else{
-   px(7+stride,20,4,7,coat);px(13-stride,20,4,7,coatHi);
-   px(6+stride,26,6,4,boot);px(12-stride,26,7,4,boot);
-   px(6+stride,26,5,1,metal);px(13-stride,26,5,1,metalHi);
-   px(8+stride,22,1,3,gold);px(14-stride,22,1,3,gold);
- }
- // Tronco, ombreiras, casaco e faixa vermelha.
- px(6,10-bob,12,11,coat);px(5,12-bob,14,7,coatHi);
- px(4,11-bob,4,5,metal);px(16,11-bob,4,5,metal);
- px(5,10-bob,3,3,metalHi);px(16,10-bob,3,3,metalHi);
- px(7,14-bob,10,2,red);px(8,16-bob,8,2,redHi);
- px(7,19-bob,10,2,'#171a29');px(9,18-bob,2,3,gold);
- // Braços: contrabalanço na corrida, pose recolhida no salto.
- const armY=jump?12:13-bob, armSwing=moving?Math.round(step*(run?3:2)):0;
- px(3,armY+Math.max(0,armSwing),4,6,coatHi);px(3,armY+5+Math.max(0,armSwing),3,3,skin);
- px(16,armY+Math.max(0,-armSwing),4,6,coat);px(17,armY+5+Math.max(0,-armSwing),3,3,skinHi);
- px(3,armY,2,3,metal);px(17,armY,2,3,metalHi);
- // Cabeça e rosto.
- px(8,4-bob,8,8,skin);px(7,3-bob,10,4,hair);px(7,5-bob,3,6,hair);
- px(8,4-bob,7,2,hairMid);px(9,7-bob,1,1,'#171827');px(14,7-bob,1,1,'#171827');
- px(14,9-bob,2,1,skinHi);
- // Franja azulada e mecha frontal característica.
- px(8,3-bob,2,3,hairHi);px(10,2-bob,2,4,'#52617e');px(12,3-bob,2,3,hairMid);
- px(7,9-bob,2,4,hair);px(14,10-bob,2,5,hair);
- // Detalhes de armadura e cintos.
- px(6,18-bob,2,2,metal);px(15,18-bob,2,2,metalHi);
- px(10,19-bob,4,1,gold);px(11,20-bob,2,2,red);
- // Golpe: arco vermelho e lâmina avançando, sem alterar hitbox/dano.
- if(attack){
-   const ax=f>0?baseX+18:baseX-20;
-   R(ax,top+9,17,2,'#f2d9e8');R(ax+(f>0?12:2),top+6,5,2,redHi);
-   R(ax+(f>0?14:0),top+11,3,3,metalHi);
- }
- // Pequenos brilhos de energia durante a corrida.
- if(run&&moving){px(1,25,2,1,redHi);px(20,20,2,1,'#d85b72');}
+ const f=P.face||1,moving=P.ground&&Math.abs(P.vx)>10,run=Math.abs(P.vx)>115;
+ const ph=PA.ph,step=moving?Math.sin(ph):0,bob=moving?Math.round(Math.abs(Math.cos(ph))):0;
+ const crouch=P.crouch,attack=P.atk>0,jump=!P.ground&&!crouch;
+ const w=34,bx=Math.round(P.x-cam)-12,floor=Math.round(P.y+P.h),top=floor-(crouch?28:42)+bob;
+ const X=(d,rw)=>f>0?bx+d:bx+w-d-rw;
+ const p=(d,y,rw,rh,c)=>R(X(d,rw),top+y,rw,rh,c);
+ const l=(d,y,rw,rh,c)=>R(bx+(f>0?d:w-d-rw),top+y,rw,rh,c);
+ const k={ink:'#101522',hair:'#17243b',blue:'#304d76',shine:'#5e7da3',skin:'#ddb6a1',skin2:'#f0c9b3',coat:'#202638',coat2:'#39445d',red:'#982b43',red2:'#ce435b',steel:'#8291a7',light:'#dce3eb',gold:'#c9a66b',boot:'#111827'};
+ // Foice crescente de Kayn, em silhueta grande atrás do corpo.
+ const sx=f>0?25:5;l(sx,8,2,31,'#292b39');l(sx+1,7,1,30,k.steel);l(sx-1,36,5,2,k.gold);
+ l(f>0?22:7,7,7,2,k.steel);l(f>0?25:3,4,7,3,k.light);l(f>0?29:0,2,4,3,k.light);
+ l(f>0?30:0,5,3,3,k.steel);l(f>0?27:3,8,4,3,k.red2);
+ // Cabelo escuro azulado, comprido e pontudo.
+ p(8,0,17,5,k.ink);p(6,2,20,6,k.hair);p(5,6,7,13,k.hair);p(7,8,5,13,k.blue);
+ p(20,5,8,14,k.hair);p(23,10,5,15,k.blue);p(5,17,5,12,k.hair);p(8,23,4,9,k.blue);p(22,23,5,9,k.hair);
+ p(10,2,7,2,k.shine);p(17,3,5,2,k.blue);p(7,8,3,5,k.shine);
+ // Pernas, botas e joelheiras.
+ const st=jump?0:(moving?Math.round(step*(run?4:2)):0);
+ if(crouch){p(8,29,11,5,k.coat);p(18,28,10,5,k.coat2);p(6,33,14,4,k.boot);p(18,32,12,4,k.boot);p(7,32,9,2,k.steel);}
+ else{p(10+st,27,6,8,k.coat);p(19-st,27,6,8,k.coat2);p(7+st,34,10,5,k.boot);p(18-st,34,11,5,k.boot);p(8+st,34,8,2,k.steel);p(19-st,33,8,2,k.light);}
+ // Casaco de ombros largos, placas metálicas e faixa vermelha.
+ p(9,13-bob,16,15,k.coat);p(7,16-bob,20,10,k.coat2);p(7,13-bob,6,8,k.steel);p(23,12-bob,6,8,k.light);
+ p(10,20-bob,13,3,k.red);p(9,23-bob,15,3,k.red2);p(18,24-bob,5,2,'#e56b7b');p(16,26-bob,4,3,k.gold);
+ // Braços com leve contrabalanço durante a corrida.
+ const sw=moving?Math.round(step*(run?3:2)):0;p(4,16-bob+Math.max(0,sw),6,9,k.coat2);p(4,23-bob+Math.max(0,sw),5,4,k.skin);
+ p(24,15-bob+Math.max(0,-sw),6,9,k.coat);p(25,22-bob+Math.max(0,-sw),5,4,k.skin2);p(4,16-bob,6,3,k.steel);p(24,15-bob,6,3,k.light);
+ // Rosto e franja azulada.
+ p(12,6-bob,11,10,k.skin);p(11,4-bob,14,6,k.hair);p(10,7-bob,5,8,k.hair);p(20,7-bob,5,8,k.blue);
+ p(12,5-bob,6,2,k.shine);p(18,5-bob,5,2,k.blue);p(13,11-bob,2,1,k.ink);p(19,11-bob,2,1,k.ink);
+ p(11,13-bob,3,6,k.hair);p(21,13-bob,3,8,k.hair);p(15,3-bob,3,5,k.shine);p(18,4-bob,2,4,k.blue);
+ if(attack){const ax=f>0?bx+28:bx-18;R(ax,top+13,18,2,k.light);R(ax+(f>0?8:3),top+10,9,2,'#e56b7b');}
+ if(run&&moving)R(bx+(f>0?2:29),top+34,3,2,k.red2);
 }
-function drawPlayer(){animSettle();drawKaynSprite();}
+function drawPlayer(){animSettle();drawKaynSprite();}function drawPlayer(){animSettle();drawKaynSprite();}
 /* Sprites originais dos minions. type: 0 guerreiro (martelo), 1 mago (cajado), 2 canhão (carrinho). team: 'red' inimigo, 'blue' aliado */
 function drawMinionSprite(type,x,y,f,team,flash,a){
  const red=team==='red',m=flash?'#fff':(red?'#c0392b':'#2f6fd6'),d=flash?'#fff':(red?'#7e231c':'#1d4590'),pl=flash?'#fff':'#9aa0ad',pd='#6c7280',W0=type===2?16:12;
