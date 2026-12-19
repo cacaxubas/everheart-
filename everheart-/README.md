@@ -37,6 +37,7 @@ index.html               Redireciona para src/index.html (necessário para GitHu
 ```
 
 ## Documentação
+- [docs/PERSONAGEM.md](docs/PERSONAGEM.md): aparência e animação do personagem
 - [docs/MECANICAS.md](docs/MECANICAS.md): tudo que já está implementado
 - [docs/PARAMETROS.md](docs/PARAMETROS.md): onde ajustar cada valor no código
 - [docs/BUGS_E_PENDENCIAS.md](docs/BUGS_E_PENDENCIAS.md): bugs conhecidos e o que falta
@@ -45,7 +46,7 @@ index.html               Redireciona para src/index.html (necessário para GitHu
 - [docs/COMO_PUBLICAR.md](docs/COMO_PUBLICAR.md): como enviar este repositório ao GitHub
 
 ## Testes
-`npm test` (ou `node tests/run-all.js`) roda 7 suítes que simulam teclado e mouse. Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
+`npm test` (ou `node tests/run-all.js`) roda 8 suítes que simulam teclado e mouse. Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
 
 ## Sobre artes de terceiros
 Minions, Gromp, lobos, baús e o funko são desenhos **originais** em pixel art, inspirados apenas na função de cada personagem. Imagens de referência de outros jogos/marcas ficam **fora** do repositório.
