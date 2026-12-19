@@ -21,6 +21,20 @@ b{color:var(--fg)}
 <div id="stage"><canvas id="c" width="320" height="180"></canvas><canvas id="ui" width="960" height="540"></canvas></div>
 <p><b>A/D ou setas:</b> andar · <b>Espaço:</b> pular · <b>J:</b> espada · <b>Shift:</b> abaixar/deslizar (desvia dos tiros, mas não ataca) · <b>C:</b> interagir · <b>P:</b> loja · <b>V:</b> tropas aliadas · <b>M:</b> áudio · <b>Enter:</b> continuar</p>
 <p>Runeterra do Amor — versão de desenvolvimento. As artes ainda são provisórias.</p>
+<!-- Sentinela Azul: módulo Boss03 (arquivos entregues, sem alteração; ordem de carregamento importa). Se faltarem, o jogo roda normalmente sem o chefe. -->
+<script src="boss03/config.js"></script>
+<script src="boss03/collision.js"></script>
+<script src="boss03/animation-controller.js"></script>
+<script src="boss03/golem-renderer.js"></script>
+<script src="boss03/effects.js"></script>
+<script src="boss03/dodge-system.js"></script>
+<script src="boss03/attacks.js"></script>
+<script src="boss03/movement.js"></script>
+<script src="boss03/combat.js"></script>
+<script src="boss03/arena-interface.js"></script>
+<script src="boss03/reward-chest.js"></script>
+<script src="boss03/boss-ai.js"></script>
+<script src="boss03/colosso.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -35,7 +49,7 @@ b{color:var(--fg)}
    - remoção completa dos rios
    Observação: Lobos, Sentinela Azul e Dragão ainda não foram incluídos.
    ========================================================= */
-const W=320,H=180,T=16,COLS=340,ROWS=12;
+const W=320,H=180,T=16,COLS=361,ROWS=12;   /* COLS=340 + 21 blocos da arena do Sentinela Azul */
 const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 const u=document.getElementById('ui').getContext('2d');
 function uiReset(){u.setTransform(3,0,0,3,0,0);u.clearRect(0,0,W,H);u.shadowColor='rgba(0,0,0,.9)';u.shadowOffsetX=2;u.shadowOffsetY=2;u.shadowBlur=0;}
@@ -95,6 +109,18 @@ const WOLF_CFG={
  howl:{prep:1.2,exec:.6,speed:100,life:3.2,recover:1.2}                   // ataque 3: uivo + onda no chão (pular)
 };
 const FUNKO_CFG={congrats:'Parabéns, você adquiriu um funko pra sua coleção',name:'Funko pop: Homem Aranha',rarity:'RARO',imgSrc:''}; // imgSrc: coloque aqui a sua imagem (data URI/URL) para trocar a arte provisória
+/* ================= SENTINELA AZUL — terceiro miniboss (módulo Boss03 em src/boss03/, entregue pronto; ver docs/SENTINELA.md) =================
+   O módulo cuida da IA, dos 3 golpes, da esquiva por SHIFT, da fúria e do baú. Os valores APROVADOS do chefe (400 HP, 5 corações, 4 s de vulnerabilidade...)
+   ficam em src/boss03/config.js e não são tocados aqui. Aqui ficam só a arena e a ligação com o jogo. */
+const COLOSSO_CFG={
+ name:'SENTINELA AZUL',
+ arenaTiles:21,            // 21 blocos = 336 px: parede (16) + 304 px de arena (a medida testada do módulo) + parede (16)
+ wall:T,                   // espessura das paredes de pedra que fecham a arena durante a luta
+ homeOffset:238,           // posição da rocha a partir da parede esquerda (mesma geometria do módulo: 246 - 8)
+ introX:48,                // o aviso aparece quando o jogador entra 48 px na arena
+ introToast:'Há algo adormecido na rocha... chegue perto e aperte C.',
+ rewardCoins:0             // PENDENTE: recompensa do baú ainda não definida (o módulo não entrega nada até configurar)
+};
 const areas=[];let cursor=0;
 function addArea(type,horde=-1,length=HLEN){areas.push({type,horde,x1:cursor,x2:cursor+length});cursor+=length;}
 /* Área inicial de 20 blocos */
@@ -106,6 +132,7 @@ for(let h=0;h<6;h++){
  if(h===1)addArea('gromp',-1,18*T);
  else if(h===3)addArea('wolves',-1,WOLF_CFG.arenaTiles*T);
  else if(h<5)addArea('transition',-1,TRANS);
+ else if(h===5)addArea('colosso',-1,COLOSSO_CFG.arenaTiles*T);   // último miniboss do Mundo 1: depois da loja da horda 5, antes do caminho final
 }
 addArea('finalPath',-1,FINALPATH);
 addArea('door',-1,4*T);
@@ -478,7 +505,7 @@ function retreatAllies(){if(!allies.length)return;allyRetreat=true;for(const a o
 function restoreAllies(){allyRetreat=false;allies=[];alliesSummoned=false;allyCanSummon=true;}
 /* ---------------- DANO / MINIONS ---------------- */
 function hurt(d,sx=1,source='normal'){if(P.inv>0||P.dead)return;const sz=currentArea().type;if(sz==='shop'||sz==='shopPath')return;if(source==='cannon'&&items.peitoral)d*=.75;P.hp-=d;P.inv=1.2;P.vx=sx*95;P.vy=-110;snd(110,.2,'sawtooth');puff(P.x+5,P.y+6,6,'#e84b5a');if(P.hp<=0){P.hp=0;P.dead=true;}}
-function revive(){P.hp=P.maxHp;P.dead=false;P.x=cp.x;P.y=cp.y;P.vx=P.vy=0;P.inv=1.5;P.crouch=false;P.h=14;P.sl=0;paused=!!(dialogue||shopOpen);shots.length=0;grompReset();wolvesReset();for(const e of enemiesList)if(!e.dead&&e.active){e.hp=e.max;e.x=e.home;e.stun=0;e.kb=0;e.st='idle';e.beat=0;}}
+function revive(){P.hp=P.maxHp;P.dead=false;P.x=cp.x;P.y=cp.y;P.vx=P.vy=0;P.inv=1.5;P.crouch=false;P.h=14;P.sl=0;paused=!!(dialogue||shopOpen);shots.length=0;grompReset();wolvesReset();colossoReset();for(const e of enemiesList)if(!e.dead&&e.active){e.hp=e.max;e.x=e.home;e.stun=0;e.kb=0;e.st='idle';e.beat=0;}}
 function swordDamage(){return items.autocura?5:3;}
 /* Ataque dos minions em 3 tempos: 1-2-3 (bolinhas acima da cabeça) -> golpe -> recuperação (bolinhas azuis = hora de contra-atacar).
    Tempos em TYPES: beat (cada tempo), rec (recuperação), gap (pausa até o próximo ataque). */
@@ -516,13 +543,13 @@ function updateEnemies(dt){for(const e of enemiesList){if(e.dead){e.die-=dt;cont
  
  }
 }
-function playerAttack(){const hb={x:P.face>0?P.x+P.w:P.x-30,y:P.y-2,w:30,h:P.h+4};let hit=0;for(const e of enemiesList){if(e.dead||!e.active||!playerInCombat()||e.horde!==currentArea().horde||P.hit.has(e)||!hitRect(hb,e))continue;P.hit.add(e);e.hp-=swordDamage();e.flash=.12;e.kb=P.face*(e.type===2?70:130);e.stun=.18;hit++;puff(e.x+e.w/2,e.y+5,4,'#fff3a0');if(e.hp<=0)enemyDrop(e);if(!items.area||hit>=2)break;}grompTryHit(hb);wolvesTryHit(hb);}
+function playerAttack(){const hb={x:P.face>0?P.x+P.w:P.x-30,y:P.y-2,w:30,h:P.h+4};let hit=0;for(const e of enemiesList){if(e.dead||!e.active||!playerInCombat()||e.horde!==currentArea().horde||P.hit.has(e)||!hitRect(hb,e))continue;P.hit.add(e);e.hp-=swordDamage();e.flash=.12;e.kb=P.face*(e.type===2?70:130);e.stun=.18;hit++;puff(e.x+e.w/2,e.y+5,4,'#fff3a0');if(e.hp<=0)enemyDrop(e);if(!items.area||hit>=2)break;}grompTryHit(hb);wolvesTryHit(hb);colossoTryHit(hb);}
 const cp={x:40,y:146};
 let wasSafe=false;
-function updateAreas(){const ca=currentArea();for(const h of hintPts)if(!h.done&&P.x>h.x&&P.x<h.x+70){h.done=true;sayToast(h.t,3);}const safe=ca.type==='shop'||ca.type==='shopPath';if(safe&&!wasSafe)sayToast('Área segura',2);wasSafe=safe;if(['combat','shop','gromp','wolves'].includes(ca.type))cp.x=ca.x1+24;if(ca.type==='combat'&&ca.horde>=0&&!completedHordes.has(ca.horde)){const es=hordeEnemies(ca.horde);if(es.length&&es.every(e=>!e.active))spawnHorde(ca.horde);}}
+function updateAreas(){const ca=currentArea();for(const h of hintPts)if(!h.done&&P.x>h.x&&P.x<h.x+70){h.done=true;sayToast(h.t,3);}const safe=ca.type==='shop'||ca.type==='shopPath';if(safe&&!wasSafe)sayToast('Área segura',2);wasSafe=safe;if(['combat','shop','gromp','wolves','colosso'].includes(ca.type))cp.x=ca.x1+24;if(ca.type==='combat'&&ca.horde>=0&&!completedHordes.has(ca.horde)){const es=hordeEnemies(ca.horde);if(es.length&&es.every(e=>!e.active))spawnHorde(ca.horde);}}
 /* ---------------- INPUT / INTERAÇÃO ---------------- */
 let spacePrev=false,jPrev=false,cPrev=false,vPrev=false,pPrev=false,enterPrev=false;
-function interact(){const a=currentArea();if(grompInteract()||wolvesInteract())return;if(a.type==='door'&&allItemsBought()){sayToast('A porta final será ativada em uma próxima atualização.',3);}}
+function interact(){const a=currentArea();if(grompInteract()||wolvesInteract()||colossoInteract())return;if(a.type==='door'&&allItemsBought()){sayToast('A porta final será ativada em uma próxima atualização.',3);}}
 function update(dt){t+=dt;toastT-=dt;P.inv-=dt;if(toastT<=0)toast='';if(P.dead){if(keys.Enter&&!enterPrev)revive();enterPrev=!!keys.Enter;return;}if(paused)return;
  if(G.cine){grompCine(dt);return;}
  if(WV.cine){wolvesCine(dt);return;}
@@ -530,7 +557,7 @@ function update(dt){t+=dt;toastT-=dt;P.inv-=dt;if(toastT<=0)toast='';if(P.dead){
  const dir=(right()?1:0)-(left()?1:0),acc=900;if(dir){P.vx+=dir*acc*dt;P.face=dir;}else P.vx-=Math.sign(P.vx)*Math.min(Math.abs(P.vx),1100*dt);
  const max=P.crouch?42:(items.bota?115:95);P.vx=clamp(P.vx,-max,max);if(P.sl>0){P.sl-=dt;if(P.ground&&P.crouch)P.vx=P.sd*(42+78*Math.max(0,P.sl)/.45);else P.sl=0;}
  const sp=!!keys.Space;if(sp&&!spacePrev)P.buf=.12;spacePrev=sp;P.buf-=dt;P.coyote=P.ground?.1:P.coyote-dt;if(P.ground)P.extra=1;if(P.buf>0&&P.coyote>0){P.vy=-255;P.buf=0;P.coyote=0;puff(P.x+5,P.y+P.h,3);}else if(P.buf>0&&P.extra>0){P.vy=-235;P.extra--;P.buf=0;puff(P.x+5,P.y+P.h,5);}if(!sp&&P.vy<-90)P.vy=-90;P.vy=Math.min(P.vy+700*dt,360);
- const j=!!keys.KeyJ;P.cd-=dt;P.atk-=dt;if(j&&!jPrev&&P.cd<=0&&!P.crouch){P.atk=.2;P.cd=(items.adaga?.25:.4)*grompAtkMult();P.hit.clear();playerAttack();}jPrev=j;
+ const j=!!keys.KeyJ;P.cd-=dt;P.atk-=dt;if(j&&!jPrev&&P.cd<=0&&!P.crouch&&!COL.locked){P.atk=.2;P.cd=(items.adaga?.25:.4)*grompAtkMult();P.hit.clear();playerAttack();}jPrev=j;
  const c=!!keys.KeyC;if(c&&!cPrev)interact();cPrev=c;
  const v=!!keys.KeyV;if(v&&!vPrev)summonAllies();vPrev=v;
  const p=!!keys.KeyP;if(p&&!pPrev){if(shopOpen)closeShop();else openShop();}pPrev=p;
@@ -539,29 +566,79 @@ function update(dt){t+=dt;toastT-=dt;P.inv-=dt;if(toastT<=0)toast='';if(P.dead){
  P.anim+=Math.abs(P.vx)*dt*.18;
  if(P.ground&&Math.abs(P.vx)>20){P.step+=Math.abs(P.vx)*dt;if(P.step>9){P.step=0;puff(P.x+5,P.y+P.h,1);}}
  parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=50*dt;});for(let i=parts.length-1;i>=0;i--)if(parts[i].t>parts[i].life)parts.splice(i,1);
- updateEnemies(dt);updateAllies(dt);updateAllyShots(dt);updateGromp(dt);updateWolves(dt);updateShopProgress();updateAreas();
+ updateEnemies(dt);updateAllies(dt);updateAllyShots(dt);updateGromp(dt);updateWolves(dt);updateColosso(dt);updateShopProgress();updateAreas();
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.life-=dt;const sa=areaAt(s.x).type;if(s.life>0&&!s.noAlly){for(const a of allies){if(!a.dead&&s.x>a.x&&s.x<a.x+12&&s.y>a.y&&s.y<a.y+14){hitAlly(a,s.dmg||1);s.life=0;break;}}}if(sa==='shop'||sa==='shopPath')s.life=0;if(s.life>0&&s.x>P.x&&s.x<P.x+P.w&&s.y>P.y&&s.y<P.y+P.h-3){hurt(s.dmg,s.vx>0?1:-1,s.type==='cannon'?'cannon':'normal');s.life=0;}if(s.life<=0)shots.splice(i,1);}
  for(const a of allies){if(a.retreatX!==undefined){a.x+=Math.sign(a.retreatX-a.x)*60*dt;if(Math.abs(a.retreatX-a.x)<5)a.dead=true;}}
  if(allyRetreat&&allies.every(a=>a.dead))restoreAllies();
  floatTexts.forEach(f=>f.t+=dt);while(floatTexts.length&&floatTexts[0].t>1)floatTexts.shift();
- const target=P.x+P.w/2-W/2+P.face*18;cam+=(target-cam)*Math.min(1,dt*5);cam=clamp(cam,0,COLS*T-W);if(WV.active())cam=clamp(cam,WV.A.x1,WV.A.x2-W);
+ const target=colossoCamX(P.x+P.w/2-W/2+P.face*18);cam+=(target-cam)*Math.min(1,dt*5);cam=clamp(cam,0,COLS*T-W);if(WV.active())cam=clamp(cam,WV.A.x1,WV.A.x2-W);
 }
 
+/* ================= SENTINELA AZUL: ligação do módulo Boss03 com o jogo =================
+   Fluxo: entrar na arena (aviso) -> C perto da rocha acorda o chefe e as paredes de pedra se fecham -> luta -> ao vencer as paredes abrem e o baú aparece.
+   Esquiva: cada APERTO de SHIFT (sem repetição) vai para boss.dodge.press(); o agachar do jogador continua o mesmo de sempre. */
+const COL={A:areas.find(a=>a.type==='colosso'),boss:null,ok:false,locked:false,walls:false,seen:false};
+const COL_FIGHT=['wake','chase','tele','after','fury','jump','vuln','pull','retreat'];
+function colosArena(){const A=COL.A,c=COLOSSO_CFG,l=A.x1+c.wall,r=A.x2-c.wall;   // contrato do módulo: arena em coordenadas do mundo; as paredes físicas impedem a fuga (fightLeft/Right = limites)
+ return{groundY:160,left:l,right:r,fightLeft:l,fightRight:r,homeX:l+c.homeOffset,resolveX(oldX,newX,half){return Math.max(this.left+half,Math.min(this.right-half,newX));},draw(){}};}
+function colosHurt(n){hurt(n,Math.sign((P.x+P.w/2)-COL.boss.x)||1);}
+function colosKill(){if(P.dead)return;P.hp=0;P.dead=true;snd(110,.3,'sawtooth');puff(P.x+5,P.y+6,10,'#e84b5a');}
+if(COL.A&&typeof Boss03!=='undefined'&&Boss03.Colosso){
+ COL.boss=new Boss03.Colosso({arena:colosArena(),hooks:{
+  getPlayer:()=>({getRect:()=>({x:P.x,y:P.y,w:P.w,h:P.h})}),
+  getPlayerSpeed:()=>items.bota?115:95,
+  damageHearts:n=>colosHurt(n),
+  instantKill:()=>colosKill(),
+  setCombatLocked:v=>{COL.locked=v;},
+  onReward:()=>{const n=COLOSSO_CFG.rewardCoins;if(n>0){coins+=n;floatTexts.push({x:COL.boss.chest.x,y:140,t:0,text:`+${n}`});sayToast(`Baú aberto! +${n} moedas`,3);}else sayToast('Baú aberto! (a recompensa ainda não foi definida)',3.5);},
+  onEvent:n=>{if(n==='defeated')sayToast(`${COLOSSO_CFG.name} derrotada!`,3);}
+ }});
+ COL.ok=true;
+ addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='ShiftLeft'||e.code==='ShiftRight')&&!paused&&!P.dead)COL.boss.dodge.press();});
+}
+/* paredes de pedra: duas colunas de blocos sólidos (uma em cada ponta). Fechadas só enquanto o chefe está acordado e vivo. */
+function colosWalls(on){COL.walls=on;const cl=COL.A.x1/T,cr=COL.A.x2/T-1;for(let r=0;r<10;r++){map[r][cl]=on?2:0;map[r][cr]=on?2:0;}}
+function updateColosso(dt){if(!COL.ok)return;const b=COL.boss;Boss03.Sound.on=!MUTE;b.update(dt);
+ const closed=b.state!=='rock'&&b.state!=='dead';if(closed!==COL.walls)colosWalls(closed);
+ if(!COL.seen&&currentArea()===COL.A&&P.x>COL.A.x1+COLOSSO_CFG.introX){COL.seen=true;sayToast(COLOSSO_CFG.introToast,3.5);}}
+function colossoInteract(){if(!COL.ok||currentArea()!==COL.A)return false;return COL.boss.interact();}
+function colossoTryHit(hb){if(!COL.ok||P.hit.has(COL)||!hitRect(hb,COL.boss.hurtbox()))return;if(COL.boss.takeDamage(swordDamage())>0)P.hit.add(COL);}   // mesmo dano da espada que já existe (3, ou 5 com Autocura)
+function colossoReset(){if(!COL.ok||!COL_FIGHT.includes(COL.boss.state))return;COL.boss.reset();COL.locked=false;colosWalls(false);}   // jogador morreu: a rocha volta a dormir (400 HP) e as paredes abrem
+function colossoCamX(x){const A=COL.A;if(!COL.ok||currentArea()!==A)return x;return Math.max(A.x1,Math.min(A.x2-W,x));}   // dentro da arena a câmera fica presa nela
+function colossoShake(){if(!COL.ok||currentArea()!==COL.A)return[0,0];const s=Boss03.Effects.shakeOffset();return[Math.round(s[0]),Math.round(s[1])];}
+function drawColossoBg(){const A=COL.A;if(!A)return;const x0=Math.max(0,A.x1-cam),x1=Math.min(W,A.x2-cam);if(x1<=x0)return;
+ g.save();g.beginPath();g.rect(x0,0,x1-x0,H);g.clip();
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0f1022');gr.addColorStop(.7,'#1b1a38');gr.addColorStop(1,'#232244');g.fillStyle=gr;g.fillRect(x0,0,x1-x0,H);
+ const ox=A.x1-cam;g.fillStyle='#1d1c3a';for(let i=0;i<7;i++)g.fillRect(ox+i*52-10,70+(i%3)*8,30,90);
+ g.fillStyle='#171630';for(let i=0;i<9;i++){const x=ox+i*40+6,h=18+(i*37%26);g.beginPath();g.moveTo(x,0);g.lineTo(x+18,0);g.lineTo(x+9,h);g.fill();}
+ g.restore();}
+function drawColossoFront(){const A=COL.A;if(!A)return;const x0=Math.max(0,A.x1-cam),x1=Math.min(W,A.x2-cam);if(x1<=x0)return;
+ R(x0,160,x1-x0,H-160,'#2a2748');R(x0,160,x1-x0,2,'#3a3660');
+ for(let i=0;i<26;i++){const x=A.x1+((i*13)%336)-cam;if(x>=x0&&x<x1)R(x,166+(i*7)%10,8,1,'#211f3d');}}
+function drawColosso(){if(!COL.ok||COL.A.x2<cam||COL.A.x1>cam+W)return;g.save();g.translate(-Math.round(cam),0);COL.boss.draw(g,t);g.restore();}
+function drawColossoUI(){if(!COL.ok||!COL_FIGHT.concat(['dying']).includes(COL.boss.state)||COL.boss.state==='wake')return;
+ R(100,6,120,6,'#251528');R(101,7,Math.round(118*Math.max(0,COL.boss.hp)/Boss03.APPROVED.hp),4,'#59ffcf');
+ u.textAlign='center';u.textBaseline='top';u.font='bold 8px Verdana,Tahoma,sans-serif';u.fillStyle='#fff';u.fillText(COLOSSO_CFG.name,160,14);u.textAlign='left';}
 /* ---------------- DESENHO ---------------- */
 /* ---------------- CENÁRIO DA FLORESTA: 6 camadas PNG 5456x180 (assets/images/cenario; ver docs/CENARIO.md) ----------------
    Ordem aprovada: 01 céu → 02 fundo → 03 floresta → 04 moldura → 05 terreno (só a franja de grama) → [jogo] → 06 luz.
    A arte está alinhada ao mundo (velocidade 1,0 = x do mundo); só céu e fundo têm paralaxe. Sem imagem pronta, usa o fundo antigo. */
 const SCN_CFG={dir:'../assets/images/cenario/',artW:5456,
  layers:[['01_ceu.png',.05],['02_fundo_distante.png',.2],['03_floresta_intermediaria.png',1],['04_proximo_moldura.png',1],['05_terreno.png',1],['06_luz_particulas.png',1]],
- hideTypes:['wolves'],                 // arenas com cenário próprio: a floresta some (luz e franja não são desenhadas ali)
- noFringeTypes:['shop','shopPath','wolves'],   // áreas sem a franja de grama do cenário
+ hideTypes:['wolves','colosso'],                 // arenas com cenário próprio: a floresta some (luz e franja não são desenhadas ali)
+ noFringeTypes:['shop','shopPath','wolves','colosso'],   // áreas sem a franja de grama do cenário
+ skipTypes:['colosso'],                // trecho do mundo SEM arte própria: a arte da floresta pula essas colunas e continua do outro lado da arena
  fringeY:158,fringeH:2};                // franja = linhas y=158..159 da camada 05 (o chão físico é o dos tiles)
 const SCN_IMG=SCN_CFG.layers.map(L=>{if(typeof Image==='undefined')return null;return Object.assign(new Image(),{src:SCN_CFG.dir+L[0]});});
 const SCN_HIDE=areas.filter(a=>SCN_CFG.hideTypes.includes(a.type)),SCN_NOFRINGE=areas.filter(a=>SCN_CFG.noFringeTypes.includes(a.type));
+const SCN_SKIP=areas.filter(a=>SCN_CFG.skipTypes.includes(a.type)).map(a=>({x2:a.x2,px:a.x2-a.x1}));   // depois de x2 a arte anda 'px' colunas atrás do mundo
+function scnOff(wx){let o=0;for(const k of SCN_SKIP)if(wx>=k.x2)o+=k.px;return o;}
 let SCN_OK=false;
 function scnReady(){if(SCN_OK)return true;if(!SCN_IMG.every(im=>im&&im.complete&&im.naturalWidth===SCN_CFG.artW&&im.naturalHeight===H))return false;return SCN_OK=true;}
 function scnSegments(excl){let segs=[[0,W]];const cx=Math.round(cam);for(const a of excl){const h0=a.x1-cx,h1=a.x2-cx,out=[];for(const s of segs){if(h1<=s[0]||h0>=s[1]){out.push(s);continue;}if(h0>s[0])out.push([s[0],h0]);if(h1<s[1])out.push([h1,s[1]]);}segs=out;}return segs;}
-function scnStrip(i,segs,sy=0,sh=H){const sx=Math.max(0,Math.min(SCN_CFG.artW-W,Math.round(cam*SCN_CFG.layers[i][1])));for(const s of segs){if(s[1]>s[0])g.drawImage(SCN_IMG[i],sx+s[0],sy,s[1]-s[0],sh,s[0],sy,s[1]-s[0],sh);}}
+function scnStrip(i,segs,sy=0,sh=H){const sp=SCN_CFG.layers[i][1],cx=Math.round(cam);   // camadas a 1,0 (alinhadas ao mundo) descontam as colunas puladas; antes da arena o desconto é 0 (desenho idêntico ao original)
+ for(const s0 of segs){let a=s0[0];const b=s0[1];if(b<=a)continue;const cuts=sp===1?SCN_SKIP.map(k=>k.x2-cx).filter(x=>x>a&&x<b).sort((p,q)=>p-q):[];
+  for(const c of cuts.concat([b])){const sx=Math.max(0,Math.min(SCN_CFG.artW-W,Math.round(cam*sp)-(sp===1?scnOff(cx+a):0)));g.drawImage(SCN_IMG[i],sx+a,sy,c-a,sh,a,sy,c-a,sh);a=c;}}}
 function scnFringe(){if(scnReady())scnStrip(4,scnSegments(SCN_NOFRINGE),SCN_CFG.fringeY,SCN_CFG.fringeH);}
 function scnLight(){if(scnReady())scnStrip(5,scnSegments(SCN_HIDE));}
 function bg(){if(!scnReady()){bgLegado();return;}const all=[[0,W]];for(let i=0;i<4;i++)scnStrip(i,all);}   // a arena dos Lobos repinta o próprio fundo por cima (drawWolfBg)
@@ -602,7 +679,7 @@ function drawShop(){for(const a of areas){if(a.type!=='shop')continue;const sx=a
   R(cx+36,148,10,12,'#7a4f2d');R(cx+36,151,10,1,'#c9a227');R(cx+36,156,10,1,'#c9a227');R(cx+48,152,8,8,'#6a4326');R(cx+48,155,8,1,'#c9a227');
   R(cx+62,140,3,20,'#4a4458');R(cx+59,126,9,14,'#4fc3e8');R(cx+61,128,3,6,'#b8f0ff');
   g.save();g.translate(0,16);R(sx,126,38,18,'#65452e');R(sx-3,121,44,6,'#b58b55');R(sx+5,108,5,13,'#8b5d38');R(sx+27,108,5,13,'#8b5d38');R(sx+12,110,14,10,'#9b73c4');R(sx+15,104,8,7,'#e6c98c');g.restore();}}
-function drawEnvironment(){bg();drawWolfBg();tiles();scnFringe();drawWolfFront();drawBeams();drawShop();for(const e of enemiesList)drawEnemy(e);for(const s of shots){if(s.type==='wave'){drawWave(s);}else if(s.type==='spit'){R(s.x-cam-4,s.y-3,9,6,'#7d2fd6');R(s.x-cam-2,s.y-2,5,3,'#c79bff');}else R(s.x-cam-2,s.y-2,5,5,s.type==='cannon'?'#d5d8e2':s.purple?'#a45bff':'#8fe0ff');}drawGromp();drawWolves();drawAllies();for(const p of parts){g.globalAlpha=1-p.t/p.life;R(p.x-cam,p.y,p.s,p.s,p.c||'#fff');}g.globalAlpha=1;drawPlayer();scnLight();}
+function drawEnvironment(){const sk=colossoShake();g.save();g.translate(sk[0],sk[1]);bg();drawWolfBg();drawColossoBg();tiles();scnFringe();drawWolfFront();drawColossoFront();drawBeams();drawShop();for(const e of enemiesList)drawEnemy(e);for(const s of shots){if(s.type==='wave'){drawWave(s);}else if(s.type==='spit'){R(s.x-cam-4,s.y-3,9,6,'#7d2fd6');R(s.x-cam-2,s.y-2,5,3,'#c79bff');}else R(s.x-cam-2,s.y-2,5,5,s.type==='cannon'?'#d5d8e2':s.purple?'#a45bff':'#8fe0ff');}drawGromp();drawWolves();drawColosso();drawAllies();for(const p of parts){g.globalAlpha=1-p.t/p.life;R(p.x-cam,p.y,p.s,p.s,p.c||'#fff');}g.globalAlpha=1;drawPlayer();scnLight();g.restore();}
 function drawHUD(){for(let i=0;i<Math.ceil(P.maxHp);i++){const x=6+i*9;R(x,166,6,6,'#3b2a3f');if(P.hp>=i+1)R(x,166,6,6,'#e8404f');else if(P.hp>=i+.5)R(x,166,3,6,'#e8404f');}R(6,6,6,6,'#f2c230');u.font='bold 9px Verdana,Tahoma,sans-serif';u.textBaseline='top';u.fillStyle='#fff';if(!shopOpen)u.fillText(coins,15,5);if(!shopOpen)u.fillText(`Minions ${kills}/18`,6,17);const h=HORDES[Math.min(currentHorde,5)];if(!shopOpen)u.fillText(h.label,6,28);for(let i=0;i<6;i++){const x=W/2-38+i*13;R(x,167,11,11,'#ffffff66');R(x+1,168,9,9,items[SHOP_ITEMS[i].id]?'#b28b43':'#241d2e');}for(let i=0;i<3;i++){const sx=W-14-i*13;R(sx+3,166,2,7,'#4a4458');R(sx,171,8,2,'#4a4458');R(sx+3,173,2,4,'#4a4458');}
 if(P.dead){R(0,0,W,H,'#000c');g.fillStyle='#fff';g.textAlign='center';g.fillText('Você caiu! Aperte ENTER para recomeçar',W/2,88);g.textAlign='left';}}
 /* ---- NPC Cacau: retrato ao lado de todas as mensagens ---- */
@@ -624,7 +701,7 @@ function drawToast(){if(!toast||toastT<=0||shopOpen||dialogue||packState!=='none
 
 function wrapText(text,x,y,maxW,lineH){const words=text.split(' ');let line='',yy=y;for(const word of words){const test=line?line+' '+word:word;if(u.measureText(test).width>maxW&&line){u.fillText(line,x,yy);line=word;yy+=lineH;}else line=test;}if(line)u.fillText(line,x,yy);}
 function drawShopUI(){if(!shopOpen)return;R(18,8,284,164,'#171222');R(20,10,280,160,'#5b466f');R(23,13,274,154,'#211b2b');u.fillStyle='#fff';u.font='bold 10px Verdana,Tahoma,sans-serif';u.fillText('LOJA DE RUNETERRA',34,20);u.font='8px Verdana,Tahoma,sans-serif';u.fillText(`Moedas: ${coins}`,230,20);SHOP_ITEMS.forEach((it,i)=>{const y=36+i*20;u.fillStyle=items[it.id]?'#7ed69a':'#fff';u.fillText(`${i+1}. ${it.name}`,32,y);u.fillStyle='#e8c77c';u.fillText(`${it.price} moedas`,218,y);u.fillStyle='#bdb3c9';u.fillText(it.desc,40,y+8);});u.fillStyle='#e5c9ff';u.fillText('Pressione 1–6 para comprar · ESC/P para fechar',32,156);}
-function draw(){const z=grompZoom();if(z>1.001){g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-(G.x+17-cam),-(G.y+15));drawEnvironment();g.restore();}else drawEnvironment();drawHUD();drawGrompUI();drawWolvesUI();drawDialogue();drawShopUI();drawPackUI();drawToast();}
+function draw(){const z=grompZoom();if(z>1.001){g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-(G.x+17-cam),-(G.y+15));drawEnvironment();g.restore();}else drawEnvironment();drawHUD();drawGrompUI();drawWolvesUI();drawColossoUI();drawDialogue();drawShopUI();drawPackUI();drawToast();}
 /* ---------------- LOJA E CARTAS: CONTROLES ---------------- */
 addEventListener('keydown',e=>{if(shopOpen&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')){closeShop();pPrev=true;return;}if(shopOpen&&e.code.startsWith('Digit')){const n=Number(e.code.slice(5));if(n>=1&&n<=6)buyItem(SHOP_ITEMS[n-1].id);}if(dialogue&&!e.repeat&&e.code==='Space'){e.preventDefault();advanceDialogue();spacePrev=true;}if(dialogue&&!e.repeat&&e.code==='Escape'){skipDialogue();spacePrev=true;}});
 cv.addEventListener('click',packNext);

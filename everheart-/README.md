@@ -1,7 +1,7 @@
 # Everheart (Runeterra do Amor)
 
 Jogo de plataforma 2D em pixel art, feito para rodar no navegador, criado como presente de Natal (entrega prevista: **25/12**).
-Mundo 1: floresta inspirada em MOBA, com hordas de minions, loja, miniboss Gromp, miniboss Lobos, aliados, pacotes de cartas colecionáveis e a NPC **Cacau**.
+Mundo 1: floresta inspirada em MOBA, com hordas de minions, loja, miniboss Gromp, miniboss Lobos, miniboss Sentinela Azul, aliados, pacotes de cartas colecionáveis e a NPC **Cacau**.
 
 ## Como jogar
 - Abra `src/index.html` em um navegador moderno (Chrome, Edge, Firefox). Não precisa instalar nada.
@@ -26,6 +26,7 @@ Mundo 1: floresta inspirada em MOBA, com hordas de minions, loja, miniboss Gromp
 ## Estrutura do repositório
 ```
 src/index.html           O jogo (arquivo único, com sprites desenhados em código e o retrato da Cacau embutido)
+src/boss03/              Módulo do miniboss Sentinela Azul (13 scripts entregues prontos, não editar; ver docs/SENTINELA.md)
 assets/images/           Imagens usadas pelo jogo (retrato da Cacau) e a arte original
 docs/                    Documentação (mecânicas, parâmetros, bugs, decisões, próximos passos)
 docs/screenshots/        Prints do jogo
@@ -44,7 +45,7 @@ index.html               Redireciona para src/index.html (necessário para GitHu
 - [docs/COMO_PUBLICAR.md](docs/COMO_PUBLICAR.md): como enviar este repositório ao GitHub
 
 ## Testes
-`npm test` (ou `node tests/run-all.js`) roda 5 suítes que simulam teclado e mouse. Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
+`npm test` (ou `node tests/run-all.js`) roda 7 suítes que simulam teclado e mouse. Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
 
 ## Sobre artes de terceiros
 Minions, Gromp, lobos, baús e o funko são desenhos **originais** em pixel art, inspirados apenas na função de cada personagem. Imagens de referência de outros jogos/marcas ficam **fora** do repositório.

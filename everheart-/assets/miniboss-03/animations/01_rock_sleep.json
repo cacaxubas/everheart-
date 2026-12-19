@@ -1,0 +1,17 @@
+{
+  "spec": 1,
+  "name": "rock_sleep",
+  "file": "assets/sprites/01_rock_sleep.png",
+  "frames": 12,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 1,
+  "loop": true,
+  "fps": 12,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

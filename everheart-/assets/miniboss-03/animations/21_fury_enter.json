@@ -1,0 +1,17 @@
+{
+  "spec": 21,
+  "name": "fury_enter",
+  "file": "assets/sprites/21_fury_enter.png",
+  "frames": 16,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 2,
+  "loop": false,
+  "fps": 8,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

@@ -1,0 +1,17 @@
+{
+  "spec": 25,
+  "name": "impact",
+  "file": "assets/sprites/25_impact.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.3,
+  "loop": false,
+  "fps": 13.333333333333334,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

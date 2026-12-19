@@ -1,0 +1,17 @@
+{
+  "spec": 17,
+  "name": "atk2_recover",
+  "file": "assets/sprites/17_atk2_recover.png",
+  "frames": 6,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.5,
+  "loop": false,
+  "fps": 12,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

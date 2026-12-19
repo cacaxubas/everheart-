@@ -1,0 +1,17 @@
+{
+  "spec": 28,
+  "name": "recover_posture",
+  "file": "assets/sprites/28_recover_posture.png",
+  "frames": 8,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.7,
+  "loop": false,
+  "fps": 11.428571428571429,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

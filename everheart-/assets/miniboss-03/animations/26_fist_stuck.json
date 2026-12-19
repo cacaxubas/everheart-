@@ -1,0 +1,17 @@
+{
+  "spec": 26,
+  "name": "fist_stuck",
+  "file": "assets/sprites/26_fist_stuck.png",
+  "frames": 5,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.4,
+  "loop": false,
+  "fps": 12.5,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

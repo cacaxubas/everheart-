@@ -1,0 +1,17 @@
+{
+  "spec": 10,
+  "name": "turn_left",
+  "file": "assets/sprites/10_turn_left.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.28,
+  "loop": false,
+  "fps": 14.285714285714285,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

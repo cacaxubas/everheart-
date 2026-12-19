@@ -1,0 +1,17 @@
+{
+  "spec": 22,
+  "name": "jump_prep",
+  "file": "assets/sprites/22_jump_prep.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.35,
+  "loop": false,
+  "fps": 11.428571428571429,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

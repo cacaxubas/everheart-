@@ -1,0 +1,17 @@
+{
+  "spec": 5,
+  "name": "arms_form",
+  "file": "assets/sprites/05_arms_form.png",
+  "frames": 7,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.6,
+  "loop": false,
+  "fps": 11.666666666666668,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

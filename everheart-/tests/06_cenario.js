@@ -73,4 +73,12 @@ const b2=boot(false);b2.E('cam=1000;paused=true');b2.E('drawEnvironment()');
 ok('sem imagens: nenhuma camada desenhada (fundo antigo)',b2.calls.filter(c=>c.length===9).length===0);
 
 // ---- 4. mundo e câmera intactos
-ok('mundo: COLS e WORLD_END inalterados',E('COLS')===340&&E('WORLD_END')===5456);
+// O mundo cresceu 21 blocos (336 px) com a arena do Sentinela Azul, entre a loja da horda 5 e o caminho final.
+// Tudo que existia antes dela continua idêntico; só o caminho final e a porta andam 336 px.
+const BASE_AREAS=[["tutorial",-1,0,320],["combat",0,320,560],["shopPath",0,560,720],["shop",0,720,880],["transition",-1,880,1040],["combat",1,1040,1280],["shopPath",1,1280,1440],["shop",1,1440,1600],["gromp",-1,1600,1888],["combat",2,1888,2128],["shopPath",2,2128,2288],["shop",2,2288,2448],["transition",-1,2448,2608],["combat",3,2608,2848],["shopPath",3,2848,3008],["shop",3,3008,3168],["wolves",-1,3168,3552],["combat",4,3552,3792],["shopPath",4,3792,3952],["shop",4,3952,4112],["transition",-1,4112,4272],["combat",5,4272,4512],["shopPath",5,4512,4672],["shop",5,4672,4832],["finalPath",-1,4832,5072],["door",-1,5072,5136]];
+const NOW_AREAS=E('areas.map(a=>[a.type,a.horde,a.x1,a.x2])');
+const cut=BASE_AREAS.findIndex(a=>a[0]==='finalPath');
+ok('mundo: as 24 áreas anteriores à arena do Sentinela estão idênticas (posições e tamanhos)',JSON.stringify(NOW_AREAS.slice(0,cut))===JSON.stringify(BASE_AREAS.slice(0,cut)));
+ok('mundo: arena do Sentinela de 336 px logo depois da loja da horda 5',JSON.stringify(NOW_AREAS[cut])===JSON.stringify(['colosso',-1,4832,5168]));
+ok('mundo: caminho final e porta apenas deslocados em 336 px',JSON.stringify(NOW_AREAS.slice(cut+1))===JSON.stringify(BASE_AREAS.slice(cut).map(a=>[a[0],a[1],a[2]+336,a[3]+336])));
+ok('mundo: COLS 340→361 e WORLD_END 5456→5792 (+336 px)',E('COLS')===361&&E('WORLD_END')===5792);

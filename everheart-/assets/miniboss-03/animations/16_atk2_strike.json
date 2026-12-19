@@ -1,0 +1,17 @@
+{
+  "spec": 16,
+  "name": "atk2_strike",
+  "file": "assets/sprites/16_atk2_strike.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.2,
+  "loop": false,
+  "fps": 20,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

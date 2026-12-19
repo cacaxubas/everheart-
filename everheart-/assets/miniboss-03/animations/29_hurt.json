@@ -1,0 +1,17 @@
+{
+  "spec": 29,
+  "name": "hurt",
+  "file": "assets/sprites/29_hurt.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.18,
+  "loop": false,
+  "fps": 22.22222222222222,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

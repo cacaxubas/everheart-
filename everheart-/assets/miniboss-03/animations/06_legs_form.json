@@ -1,0 +1,17 @@
+{
+  "spec": 6,
+  "name": "legs_form",
+  "file": "assets/sprites/06_legs_form.png",
+  "frames": 6,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.5,
+  "loop": false,
+  "fps": 12,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

@@ -1,0 +1,17 @@
+{
+  "spec": 8,
+  "name": "idle",
+  "file": "assets/sprites/08_idle.png",
+  "frames": 16,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 2.4,
+  "loop": true,
+  "fps": 6.666666666666667,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 3
+}

@@ -1,0 +1,546 @@
+[
+  {
+    "spec": 1,
+    "name": "rock_sleep",
+    "file": "assets/sprites/01_rock_sleep.png",
+    "frames": 12,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1,
+    "loop": true,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 2,
+    "name": "rock_shake",
+    "file": "assets/sprites/02_rock_shake.png",
+    "frames": 7,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.6,
+    "loop": true,
+    "fps": 11.666666666666668,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 3,
+    "name": "crack_glow",
+    "file": "assets/sprites/03_crack_glow.png",
+    "frames": 7,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.6,
+    "loop": false,
+    "fps": 11.666666666666668,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 4,
+    "name": "rock_split",
+    "file": "assets/sprites/04_rock_split.png",
+    "frames": 7,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.6,
+    "loop": false,
+    "fps": 11.666666666666668,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 5,
+    "name": "arms_form",
+    "file": "assets/sprites/05_arms_form.png",
+    "frames": 7,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.6,
+    "loop": false,
+    "fps": 11.666666666666668,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 6,
+    "name": "legs_form",
+    "file": "assets/sprites/06_legs_form.png",
+    "frames": 6,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.5,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 7,
+    "name": "awaken_complete",
+    "file": "assets/sprites/07_awaken_complete.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1.3,
+    "loop": false,
+    "fps": 12.307692307692307,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 4
+  },
+  {
+    "spec": 8,
+    "name": "idle",
+    "file": "assets/sprites/08_idle.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 2.4,
+    "loop": true,
+    "fps": 6.666666666666667,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 9,
+    "name": "walk",
+    "file": "assets/sprites/09_walk.png",
+    "frames": 13,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1.1,
+    "loop": true,
+    "fps": 11.818181818181817,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 5
+  },
+  {
+    "spec": 10,
+    "name": "turn_left",
+    "file": "assets/sprites/10_turn_left.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.28,
+    "loop": false,
+    "fps": 14.285714285714285,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 11,
+    "name": "turn_right",
+    "file": "assets/sprites/11_turn_right.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.28,
+    "loop": false,
+    "fps": 14.285714285714285,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 12,
+    "name": "atk1_prep",
+    "file": "assets/sprites/12_atk1_prep.png",
+    "frames": 12,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 13,
+    "name": "atk1_strike",
+    "file": "assets/sprites/13_atk1_strike.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.2,
+    "loop": false,
+    "fps": 20,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 14,
+    "name": "atk1_recover",
+    "file": "assets/sprites/14_atk1_recover.png",
+    "frames": 6,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.5,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 15,
+    "name": "atk2_prep",
+    "file": "assets/sprites/15_atk2_prep.png",
+    "frames": 12,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 16,
+    "name": "atk2_strike",
+    "file": "assets/sprites/16_atk2_strike.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.2,
+    "loop": false,
+    "fps": 20,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 17,
+    "name": "atk2_recover",
+    "file": "assets/sprites/17_atk2_recover.png",
+    "frames": 6,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.5,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 18,
+    "name": "atk3_prep",
+    "file": "assets/sprites/18_atk3_prep.png",
+    "frames": 12,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 19,
+    "name": "atk3_strike",
+    "file": "assets/sprites/19_atk3_strike.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.22,
+    "loop": false,
+    "fps": 18.181818181818183,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 20,
+    "name": "atk3_recover",
+    "file": "assets/sprites/20_atk3_recover.png",
+    "frames": 7,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.6,
+    "loop": false,
+    "fps": 11.666666666666668,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 21,
+    "name": "fury_enter",
+    "file": "assets/sprites/21_fury_enter.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 2,
+    "loop": false,
+    "fps": 8,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 22,
+    "name": "jump_prep",
+    "file": "assets/sprites/22_jump_prep.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.35,
+    "loop": false,
+    "fps": 11.428571428571429,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 23,
+    "name": "jump",
+    "file": "assets/sprites/23_jump.png",
+    "frames": 6,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.5,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 24,
+    "name": "fall",
+    "file": "assets/sprites/24_fall.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.25,
+    "loop": false,
+    "fps": 16,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 25,
+    "name": "impact",
+    "file": "assets/sprites/25_impact.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.3,
+    "loop": false,
+    "fps": 13.333333333333334,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 26,
+    "name": "fist_stuck",
+    "file": "assets/sprites/26_fist_stuck.png",
+    "frames": 5,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.4,
+    "loop": false,
+    "fps": 12.5,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 27,
+    "name": "vulnerable",
+    "file": "assets/sprites/27_vulnerable.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1.6,
+    "loop": true,
+    "fps": 10,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 28,
+    "name": "recover_posture",
+    "file": "assets/sprites/28_recover_posture.png",
+    "frames": 8,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.7,
+    "loop": false,
+    "fps": 11.428571428571429,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 3
+  },
+  {
+    "spec": 29,
+    "name": "hurt",
+    "file": "assets/sprites/29_hurt.png",
+    "frames": 4,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 0.18,
+    "loop": false,
+    "fps": 22.22222222222222,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 30,
+    "name": "death",
+    "file": "assets/sprites/30_death.png",
+    "frames": 12,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1,
+    "loop": false,
+    "fps": 12,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 31,
+    "name": "crumble",
+    "file": "assets/sprites/31_crumble.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1.3,
+    "loop": false,
+    "fps": 12.307692307692307,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  },
+  {
+    "spec": 32,
+    "name": "to_rock",
+    "file": "assets/sprites/32_to_rock.png",
+    "frames": 16,
+    "frameWidth": 240,
+    "frameHeight": 200,
+    "origin": {
+      "x": 120,
+      "y": 160
+    },
+    "duration": 1.4,
+    "loop": false,
+    "fps": 11.428571428571429,
+    "facing": "direita (espelhar horizontalmente para a esquerda)",
+    "keyframes": 2
+  }
+]

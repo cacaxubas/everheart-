@@ -1,0 +1,17 @@
+{
+  "spec": 32,
+  "name": "to_rock",
+  "file": "assets/sprites/32_to_rock.png",
+  "frames": 16,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 1.4,
+  "loop": false,
+  "fps": 11.428571428571429,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

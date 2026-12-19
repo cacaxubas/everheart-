@@ -1,0 +1,17 @@
+{
+  "spec": 24,
+  "name": "fall",
+  "file": "assets/sprites/24_fall.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.25,
+  "loop": false,
+  "fps": 16,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}

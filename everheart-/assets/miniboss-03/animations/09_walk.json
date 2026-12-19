@@ -1,0 +1,17 @@
+{
+  "spec": 9,
+  "name": "walk",
+  "file": "assets/sprites/09_walk.png",
+  "frames": 13,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 1.1,
+  "loop": true,
+  "fps": 11.818181818181817,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 5
+}

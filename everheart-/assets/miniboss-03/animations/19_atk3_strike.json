@@ -1,0 +1,17 @@
+{
+  "spec": 19,
+  "name": "atk3_strike",
+  "file": "assets/sprites/19_atk3_strike.png",
+  "frames": 4,
+  "frameWidth": 240,
+  "frameHeight": 200,
+  "origin": {
+    "x": 120,
+    "y": 160
+  },
+  "duration": 0.22,
+  "loop": false,
+  "fps": 18.181818181818183,
+  "facing": "direita (espelhar horizontalmente para a esquerda)",
+  "keyframes": 2
+}
