@@ -111,6 +111,21 @@ r=strike('late');ok('SHIFT apertado depois do momento correto não conta: 5 de d
 r=strike('window');ok('depois de uma esquiva a janela continua valendo no golpe seguinte (sistema reinicia)',r.hp===10);
 ok('três golpes na ordem: braço esquerdo, braço direito, dois braços',(()=>{const n0=E('COL.boss.events.length');fresh();E('COL.boss.x=COL.boss.arena.homeX-40');place(E('COL.boss.x-62'));for(let i=0;i<60*12;i++){step(1);place(E('COL.boss.x-62'));E('P.hp=P.maxHp');if(E(`COL.boss.events.slice(${n0}).filter(e=>e.name==='telegraph').length`)>=3)break;}return E(`COL.boss.events.slice(${n0}).filter(e=>e.name==='telegraph').map(e=>e.data.attack).join()`)==='atk1,atk2,atk3';})());
 
+// ---- 9b. debaixo do chefe: a zona dos 3 golpes cobre o corpo todo (antes só começava na borda da frente)
+function underStrike(atkIdx,off,withShift){fresh();E(`COL.boss.step=${atkIdx};COL.boss.state='chase';COL.boss.t=0;COL.boss.x=COL.boss.arena.homeX-40`);const n0=E('COL.boss.events.length');E(`COL.boss.dir=-1`);place(E(`COL.boss.x+(${off})`));
+ let tele=false,pressed=false,done=false;for(let i=0;i<60*10&&!done;i++){step(1);if(!tele&&bs()==='tele')tele=true;
+  if(tele&&withShift&&!pressed){const w=E("COL.boss.events.filter(e=>e.name==='telegraph').pop().data.window");if(E('COL.boss.time')>=(w[0]+w[1])/2){ev('keydown','ShiftLeft');pressed=true;}}
+  done=E(`COL.boss.events.slice(${n0}).some(e=>['dodged','player_hit','strike_missed'].includes(e.name))`);}
+ const names=E(`COL.boss.events.slice(${n0}).filter(e=>['dodged','player_hit','strike_missed'].includes(e.name)).map(e=>e.name).join()`);const hp=E('P.hp');ev('keyup','ShiftLeft');step(2);return{names,hp};}
+// atkIdx 0,1,2 = braço esquerdo, braço direito, dois braços; deslocamentos medidos a partir do CENTRO do chefe (meia largura = 32)
+for(const [i,nome] of [[0,'braço esquerdo'],[1,'braço direito'],[2,'dois braços']])for(const off of [0,-20,20,-28,28]){
+ let r=underStrike(i,off,false);ok(`${nome}: jogador a ${off} px do centro (debaixo do chefe), sem SHIFT, leva 5 corações`,r.names==='player_hit'&&r.hp===5);}
+for(const i of [0,1,2]){const r=underStrike(i,0,true);ok(`golpe ${i+1}: debaixo do chefe, SHIFT na 3ª piscada ainda esquiva (0 de dano)`,r.names==='dodged'&&r.hp===10);}
+ok('alcance para fora e altura da zona não mudaram (to 72/96/124, altura 50/50/64; só o começo foi estendido)',E('(()=>{const a=Boss03.CONFIG.attacks;return a.atk1.zone.to===72&&a.atk2.zone.to===96&&a.atk3.zone.to===124&&a.atk1.zone.height===50&&a.atk2.zone.height===50&&a.atk3.zone.height===64&&a.atk1.zone.from===-64&&a.atk2.zone.from===-64&&a.atk3.zone.from===-64})()'));
+ok('jogador que sai da zona depois do aviso (além do alcance) continua sem levar dano',(()=>{fresh();E("COL.boss.step=0;COL.boss.state='chase';COL.boss.t=0;COL.boss.x=COL.boss.arena.homeX-40;COL.boss.dir=-1");const n0=E('COL.boss.events.length');place(E('COL.boss.x-40'));let tele=false;
+ for(let i=0;i<60*10;i++){step(1);if(!tele&&bs()==='tele'){tele=true;}if(tele)place(E('COL.boss.x-200'));if(E(`COL.boss.events.slice(${n0}).some(e=>['dodged','player_hit','strike_missed'].includes(e.name))`))break;}
+ return E(`COL.boss.events.slice(${n0}).some(e=>e.name==='strike_missed')`)&&E('P.hp')===10;})());
+
 // ---- 10. fúria: área de perigo, salto, morte instantânea dentro e sobrevive fora; depois 4 s vulnerável
 function fury(dx){fresh();E("COL.boss.step=2;COL.boss.state='after';COL.boss.atk=Boss03.ATTACKS[2];COL.boss.t=0");place(E(`COL.boss.x-${dx}`));const n0=E('COL.boss.events.length');
  for(let i=0;i<60*8;i++){step(1);if(E(`COL.boss.events.slice(${n0}).some(e=>e.name==='fury_impact')`))break;}return{dead:E('P.dead'),hp:E('P.hp'),start:E(`COL.boss.events.slice(${n0}).find(e=>e.name==='fury_start').t`),imp:E(`COL.boss.events.slice(${n0}).find(e=>e.name==='fury_impact').t`),n0};}

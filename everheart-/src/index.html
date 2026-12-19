@@ -593,6 +593,9 @@ if(COL.A&&typeof Boss03!=='undefined'&&Boss03.Colosso){
   onReward:()=>{const n=COLOSSO_CFG.rewardCoins;if(n>0){coins+=n;floatTexts.push({x:COL.boss.chest.x,y:140,t:0,text:`+${n}`});sayToast(`Baú aberto! +${n} moedas`,3);}else sayToast('Baú aberto! (a recompensa ainda não foi definida)',3.5);},
   onEvent:n=>{if(n==='defeated')sayToast(`${COLOSSO_CFG.name} derrotada!`,3);}
  }});
+ /* Zona dos 3 golpes cobre também o espaço DEBAIXO do chefe: ela passa a começar na borda de trás do corpo (antes começava na borda da frente e quem ficava dentro da silhueta escapava).
+    O alcance para fora (campo 'to'), a altura, os tempos e o dano ficam exatamente como aprovados. A fúria já é um raio a partir do centro e já cobre o corpo. */
+ for(const id of ['atk1','atk2','atk3'])Boss03.CONFIG.attacks[id].zone.from=-2*Boss03.CONFIG.body.halfWidth;
  COL.ok=true;
  addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='ShiftLeft'||e.code==='ShiftRight')&&!paused&&!P.dead)COL.boss.dodge.press();});
 }
