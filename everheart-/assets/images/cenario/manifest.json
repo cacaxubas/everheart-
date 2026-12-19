@@ -1,0 +1,186 @@
+{
+  "projeto": "Everheart",
+  "cenario": "Floresta antiga (original, inspirada em atmosfera de selva de fantasia) — EXTENSÃO 5456x180",
+  "base_jogo": "320x180",
+  "panorama": "5456x180 (trecho aprovado x=0..959 + extensão x=960..5455)",
+  "mundo_jogavel_px": 5440,
+  "linha_do_chao_y": 160,
+  "ordem_de_baixo_para_cima": [
+    "01_ceu",
+    "02_fundo_distante",
+    "03_floresta_intermediaria",
+    "04_proximo_moldura",
+    "05_terreno",
+    "06_luz_particulas"
+  ],
+  "zonas_reservadas": [
+    {
+      "nome": "loja_0",
+      "x1": 720,
+      "x2": 880,
+      "miolo_livre": [
+        750,
+        850
+      ]
+    },
+    {
+      "nome": "loja_1",
+      "x1": 1440,
+      "x2": 1600,
+      "miolo_livre": [
+        1470,
+        1570
+      ]
+    },
+    {
+      "nome": "gromp",
+      "x1": 1600,
+      "x2": 1888,
+      "miolo_livre": [
+        1630,
+        1858
+      ]
+    },
+    {
+      "nome": "loja_2",
+      "x1": 2288,
+      "x2": 2448,
+      "miolo_livre": [
+        2318,
+        2418
+      ]
+    },
+    {
+      "nome": "loja_3",
+      "x1": 3008,
+      "x2": 3168,
+      "miolo_livre": [
+        3038,
+        3138
+      ]
+    },
+    {
+      "nome": "lobos",
+      "x1": 3168,
+      "x2": 3552,
+      "miolo_livre": [
+        3198,
+        3522
+      ]
+    },
+    {
+      "nome": "loja_4",
+      "x1": 3952,
+      "x2": 4112,
+      "miolo_livre": [
+        3982,
+        4082
+      ]
+    },
+    {
+      "nome": "loja_5",
+      "x1": 4672,
+      "x2": 4832,
+      "miolo_livre": [
+        4702,
+        4802
+      ]
+    },
+    {
+      "nome": "porta_final",
+      "x1": 5072,
+      "x2": 5136,
+      "miolo_livre": [
+        5048,
+        5160
+      ]
+    }
+  ],
+  "arquivos": [
+    {
+      "arquivo": "01_ceu.png",
+      "sha256": "590d24928903a8c6f7611b43d19bb5359032ac99b8601ac718ef2b30d2eb4640",
+      "finalidade": "Camada 1 — céu em faixas com dithering (opaca, cobre a tela inteira).",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 16376,
+      "sha256_pixels_rgba": "25497f61d0767d2d29a3cb5596db2e1bcdf2824b4a0537e23a1a5efc98751d7e",
+      "sha256_pixels_rgba_x0_959": "0954d825524dc543319c9dff652e435705ab91135c741d420a3f04721c8229bf",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "02_fundo_distante.png",
+      "sha256": "6c418e503c8dcb0d6dd195e63bd1395c40f8ce35a7e4319b07efb1c283c838e9",
+      "finalidade": "Camada 2 — cordilheira, espiras de rocha, árvores gigantes distantes, ruínas escondidas e névoa (alfa).",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 110904,
+      "sha256_pixels_rgba": "52eb10432e381196604b0492187bb67b0fabadbc98e1a79afe31ad9566a7e565",
+      "sha256_pixels_rgba_x0_959": "e5f530a8117257934aebc8566011f2aaa1f09be3442d7f7f6e202a254a156b8e",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "03_floresta_intermediaria.png",
+      "sha256": "5ada98052c50ffb980cc0b6f6c49e268aa66c101a36270b84f5e30aab401cd32",
+      "finalidade": "Camada 3 — floresta principal: árvores, copas, cipós, raízes, ruínas, arbustos, samambaias, pedras e plantas luminosas.",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 150620,
+      "sha256_pixels_rgba": "f2e64049bf3798cd188bf117c2bffd968305d5b77ff95a02bf651a6024cb9d13",
+      "sha256_pixels_rgba_x0_959": "0d4777dc2266c3951f70e6844a7d533d9b26a8c286e0a5e4fbee9431b142e2ac",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "04_proximo_moldura.png",
+      "sha256": "00910ebc246f687ffa0a55e5a67a36c5c0ace7a5b53570b74ad3f4e824e6b8b8",
+      "finalidade": "Camada 4 — moldura: folhagem contínua no teto e cipós; troncos altos só nas pontas (x=0 e x=5455) e o tronco de reflexo na junção x≈940..1000. Livre na faixa jogável.",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 28449,
+      "sha256_pixels_rgba": "9f6414949cdb363ed1aa7fa4c248043514400506b4b86bff396fded91dec0341",
+      "sha256_pixels_rgba_x0_959": "0f72d3a41123e1cf4a776bcdea4c84c068febee9285a191d624b9662219f7c8f",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "05_terreno.png",
+      "sha256": "f5ca5c1010fb465da2151233e25efae24721276d6af7824a581e709fe58486b3",
+      "finalidade": "Camada 5 — terreno: grama, terra, pedras e raízes. Linha de chão contínua em y=160. Só tem pixels de y=160 para baixo (e uma franja de até 2 px acima).",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 19887,
+      "sha256_pixels_rgba": "dc227a2b700ea0e9ba807f56771bf487089d649d282238b4635433c3223b27f5",
+      "sha256_pixels_rgba_x0_959": "a14ce9d726057c551ee7239f38a9e7ea77eccf911e1480a59be06c03e1d765e3",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "06_luz_particulas.png",
+      "sha256": "934003f04bfd2b2ba6b92c6bf306bc13c79c6be79582a6d72db4841b8ce617b8",
+      "finalidade": "Camada 6 — raios de luz e partículas mágicas, translúcidos (sobreposição).",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 27304,
+      "sha256_pixels_rgba": "2c2c53acf7c460ec84020e8da3edab0e54244c2cd04713b71ab66d5f29ddac02",
+      "sha256_pixels_rgba_x0_959": "fcdffa3c88a41821ed53deff808bbf6011fe4199f562a0b842e29c5a913ef898",
+      "x0_959_identico_ao_aprovado": true
+    },
+    {
+      "arquivo": "panoramica_5456x180.png",
+      "sha256": "86e41631ca4b7e334b9b0a9796d6e050539b0e65a69a253c2edc9ff60eabcfe0",
+      "finalidade": "Composição achatada 1× das 6 camadas na ordem 01→06. Só referência/conferência; NÃO usar no jogo no lugar das camadas.",
+      "largura": 5456,
+      "altura": 180,
+      "modo": "RGBA",
+      "bytes": 344050,
+      "sha256_pixels_rgba": "6a0aa4f7d54f5be7b0970fd7b8df9b59096391da495d7df50305b9d35ecb1a91",
+      "sha256_pixels_rgba_x0_959": "5301211fee083b6e7257e7514234c87877371a573ca00b18c42a0796d727a6bd",
+      "x0_959_identico_ao_aprovado": true
+    }
+  ],
+  "nota_integridade": "sha256 = bytes do arquivo (varia com a versão do Pillow); sha256_pixels_rgba = hash dos pixels RGBA (independe da compressão do PNG). sha256_pixels_rgba_x0_959 = hash apenas das colunas x=0..959, idêntico ao manifest do cenário aprovado."
+}
