@@ -23,7 +23,7 @@ Recarregam a página para zerar **todo** o estado da fase (arenas, chefes, moeda
 5 barras + alto-falante. `VOLK = nível/3` (nível 3 = volume original). Vale para `snd()` e para os efeitos do Boss03 (envolvidos no `index.html`; o módulo continua intacto). Tecla M continua alternando o mudo.
 
 ## Fontes
-O visual usa Pixelify Sans e DotGothic16 (Google Fonts, carregadas pela internet). Sem internet cai numa fonte monoespaçada do sistema; o layout tolera, mas o ideal é baixar as duas fontes para `assets/` se o jogo for ficar offline.
+O visual usa Pixelify Sans, embutida no próprio `index.html` (base64) e também em `assets/fonts/` – funciona offline. Detalhes em `docs/FONTE.md`.
 
 ## Testes
 `tests/09_menu_navegador.js` (navegador real): tela inicial primeiro e congelada, INICIAR, coleção/conquistas, pausa (jogo realmente parado), continuar, volume e mudo (conta osciladores de áudio), coleção real, reiniciar, voltar ao menu, persistência, tela pequena e ausência de erros JS.

@@ -46,7 +46,7 @@ index.html               Redireciona para src/index.html (necessário para GitHu
 - [docs/COMO_PUBLICAR.md](docs/COMO_PUBLICAR.md): como enviar este repositório ao GitHub
 
 ## Testes
-`npm test` (ou `node tests/run-all.js`) roda 9 suítes que simulam teclado e mouse (a 09 abre o menu num navegador real e é pulada se o Playwright não estiver instalado). Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
+`npm test` (ou `node tests/run-all.js`) roda 10 suítes que simulam teclado e mouse (a 09 abre o menu num navegador real e é pulada se o Playwright não estiver instalado). Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
 
 ## Sobre artes de terceiros
 Minions, Gromp, lobos, baús e o funko são desenhos **originais** em pixel art, inspirados apenas na função de cada personagem. Imagens de referência de outros jogos/marcas ficam **fora** do repositório.
