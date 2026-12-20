@@ -32,3 +32,8 @@ Hitbox (10x14, 8 ao abaixar), física, velocidade, pulo, dano, alcance da espada
 - **Espada**: pixel art entregue pelo usuário (92x92 → reduzida para 28x27, 12 cores), girada pela pose; movimentos mantidos. No repouso fica sobre as costas (ângulo de desenho −0,95 rad suavizado por `swF`, só visual); rastro do golpe ajustado ao comprimento novo.
 - **Pele negra**: `skin #6f4630`, sombra `#4a2c1e`, luz `#8e5c3f`; olhos castanhos com esclera branca para aparecerem na pele escura.
 - Testes: 273 verificações (08 passou a checar pele, sprite da espada e hitbox 21/10).
+
+## Revisão 3: tudo de perfil
+- Rosto de perfil (como na referência enviada): rosto na metade da frente da cabeça, nariz e queixo saindo no contorno, orelha atrás, **um olho só e pequeno** (pálpebra, branco 1 px e íris castanha 1×2 px). O olho de dois lados foi removido.
+- Cabelo virou uma "touca" de cachos para trás e para cima (deixa a testa e o rosto à mostra); tons mais escuros que a pele para o rosto não se misturar (`hair #251815`, pele `#8b5a3a`).
+- Corpo de lado: tronco e saia mais estreitos (4 px), pernas no mesmo eixo, ombreira menor. Todas as poses e transições da prancha foram mantidas (só o desenho mudou).

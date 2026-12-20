@@ -784,9 +784,9 @@ function drawBeams(){for(const [bx,by,bw,bh] of BEAMS){const x=bx-cam;if(x>W||x+
    Cada estado (parado, correr, pular, cair, abaixar, deslizar, golpe, golpe no ar, dano, vitória, caído) define uma POSE; as poses são
    misturadas por interpolação suave (nada "pula" de um quadro para outro) e o ciclo de corrida é contínuo (8 fases, como na prancha).
    Eixo local: x para a frente (espelhado por P.face), y para baixo, origem nos pés (0,0). */
-const KN_C={sil:'#c9cfdb',silL:'#eef2f8',silD:'#8d95a9',silDD:'#5f687d',blue:'#2f5db8',blueL:'#4d84dc',blueD:'#213f88',skin:'#6f4630',skinD:'#4a2c1e',skinL:'#8e5c3f',cheek:'#8a5140',
- hair:'#3f2a22',hairM:'#5c3b30',hairL:'#8e6554',eye:'#9a5a28',eyeL:'#c98645',eyeD:'#2e1b10',boot:'#6c7487',line:'#1b1626',hairD:'#1a100e'};
-const KN_DEF={bob:0,hipH:5,lean:.5,hdx:0,hdy:0,ffx:1.6,ffy:0,bfx:-1.6,bfy:0,hfx:-3.4,hfy:4.4,hbx:2.4,hby:5.2,swa:-.8,two:0,swF:0,flap:0,eye:1,hairUp:0,trail:0};
+const KN_C={sil:'#c9cfdb',silL:'#eef2f8',silD:'#8d95a9',silDD:'#5f687d',blue:'#2f5db8',blueL:'#4d84dc',blueD:'#213f88',skin:'#8b5a3a',skinD:'#613b27',skinL:'#a8734d',cheek:'#a05a45',
+ hair:'#251815',hairM:'#3a2822',hairL:'#5a4038',eye:'#9a5a28',eyeL:'#c98645',eyeD:'#2e1b10',boot:'#6c7487',line:'#1b1626',hairD:'#0b0706'};
+const KN_DEF={bob:0,hipH:5,lean:.5,hdx:0,hdy:0,ffx:1,ffy:0,bfx:-1,bfy:0,hfx:-3.4,hfy:4.4,hbx:2.4,hby:5.2,swa:-.8,two:0,swF:0,flap:0,eye:1,hairUp:0,trail:0};
 const KN_KEYS=Object.keys(KN_DEF);
 const knPz=o=>Object.assign({},KN_DEF,o||{});
 const KN={clock:0,cur:null,run:0,fx:1,flap:0,hx:0,hy:0,hurt:0,hp:null,vic:0,done:-1,wasG:true,land:0,atkPrev:0,atkAir:false,atkT:9,atkOn:false,atkFrom:null,vel:null,blink:3,trailH:[],last:0};
@@ -874,19 +874,21 @@ function knSword(gx,gy,a,two){const sp=knSwordSprite();if(sp){const c=KN_G||g;c.
 /* ---- cabelo cacheado: tufos redondos com atraso (balançam com o movimento) ---- */
 function knHair(hx,hy,p){const o=KN,lx=Math.max(-2.4,Math.min(2.4,o.hx)),ly=Math.max(-2,Math.min(2,o.hy))-p.hairUp;
  /* [dx, dy, raio, atraso]: o atraso faz os cachos de trás balançarem mais que os de cima */
- const T=[[-5.2,3.6,1.3,1.9],[-4.6,5.8,1.2,2.1],[-3.2,5.9,1.1,2.2],[-4.5,-.6,1.9,1.2],[-4.7,2,1.8,1.4],[-4,4.2,1.6,1.6],
-  [-3,-3.4,2.1,.8],[-.2,-4.8,2.2,.5],[2.9,-4.4,2.1,.4],[4.9,-2.5,1.7,.3]];
- for(const t of T){const cx=hx+t[0]+lx*t[3],cy=hy+t[1]+ly*t[3],r=t[2];
+ const T=[[-5.2,3.6,1.3,1.9],[-4.6,5.2,1.2,2.1],[-3.4,5.1,1.1,2.2],[-4.5,-.6,1.9,1.2],[-4.7,2,1.8,1.4],[-4,4.2,1.6,1.6],
+  [-3,-3.4,2.1,.8],[-.2,-4.8,2.2,.5],[2.9,-4.4,2.1,.4],[4.9,-2.5,1.7,.3],[-1.9,5.4,1.4,1.9]];
+ for(const t of T){const cx=hx+t[0]-.6+lx*t[3],cy=hy+t[1]-1.1+ly*t[3],r=t[2];   // -.6/-1.1: o cabelo é uma touca que deixa o rosto à mostra
   knD(cx,cy,r+.85,KN_C.hairD);knD(cx,cy,r,KN_C.hair);
   knR(Math.round(cx-r*.55),Math.round(cy-r*.5),1,1,KN_C.hairL);knR(Math.round(cx-r*.1),Math.round(cy-r*.78),1,1,KN_C.hairL);knR(Math.round(cx+r*.4),Math.round(cy+r*.2),1,1,KN_C.hairM);if(r>1.5)knR(Math.round(cx-r*.45),Math.round(cy+r*.3),1,1,KN_C.hairM);}}
 function knFringe(hx,hy,p){const lx=Math.max(-1.4,Math.min(1.4,KN.hx*.4)),ly=Math.max(-1.2,Math.min(1.2,KN.hy*.4))-p.hairUp*.5;   // franja encaracolada sobre a testa
- for(const t of [[-1.6,-1.5,1.9],[1.4,-2,1.9],[4,-1.3,1.6]]){const cx=hx+t[0]+lx,cy=hy+t[1]+ly,r=t[2];knD(cx,cy,r+.8,KN_C.hairD);knD(cx,cy,r,KN_C.hair);knR(Math.round(cx-r*.5),Math.round(cy-r*.5),1,1,KN_C.hairL);knR(Math.round(cx+r*.1),Math.round(cy-r*.2),1,1,KN_C.hairM);}}
+ for(const t of [[-.4,-2.9,1.6],[1.9,-3.1,1.5],[3.8,-2.5,1.3]]){const cx=hx+t[0]+lx,cy=hy+t[1]-.6+ly,r=t[2];knD(cx,cy,r+.8,KN_C.hairD);knD(cx,cy,r,KN_C.hair);knR(Math.round(cx-r*.5),Math.round(cy-r*.5),1,1,KN_C.hairL);knR(Math.round(cx+r*.1),Math.round(cy-r*.2),1,1,KN_C.hairM);}}
 function knFace(hx,hy,p){const X=Math.round(hx),Y=Math.round(hy);
- knR(X-3,Y-1.5,8,6,KN_C.skin);knR(X-2,Y+4.5,6,1,KN_C.skin);knR(X-3,Y+3.5,8,1,KN_C.skinD);knR(X+5,Y,1,3,KN_C.skinD);                // rosto + queixo + sombra
- knR(X-3,Y-1.5,1,6,KN_C.skinD);
- if(p.eye>.5){for(const ex of [-1,2.5]){knR(X+ex-1,Y+1.5,1,2,'#f3e9dc');knR(X+ex,Y+.5,2,1,KN_C.eyeD);knR(X+ex,Y+1.5,2,2,KN_C.eye);knR(X+ex+(ex<0?0:1),Y+2.5,1,1,KN_C.eyeL);knR(X+ex+1,Y+1.5,1,1,'#fff3e0');}}   // olhos castanhos grandes, com brilho
- else{for(const ex of [-1,2.5])knR(X+ex,Y+2,2,1,KN_C.eyeD);}
- knR(X-1,Y+3.5,1,1,KN_C.cheek);knR(X+3.5,Y+3.5,1,1,KN_C.cheek);knR(X+4,Y+2,1,1,KN_C.skinL);knR(X+1,Y+4,2,1,KN_C.skinL);}
+ /* PERFIL (virado para a frente): rosto na metade da frente da cabeça, nariz e queixo saem no contorno, orelha atrás, UM olho pequeno */
+ knR(X-1,Y-1.5,5,6,KN_C.skin);knR(X+4,Y-.5,1,3,KN_C.skin);knR(X+5,Y+1,1,2,KN_C.skin);knR(X+2,Y+4,3,1,KN_C.skin);knR(X+4,Y+3,1,2,KN_C.skin);   // testa, nariz (ponta em X+5), queixo
+ knR(X-1,Y-1.5,1,6,KN_C.skinD);knR(X,Y+4,3,1,KN_C.skinD);knR(X-1,Y+4.5,4,1,KN_C.skinD);                                                   // sombra atrás e embaixo (mandíbula)
+ knR(X-.6,Y+1.6,2,2,KN_C.skinD);knR(X-.6,Y+2,1,1,KN_C.skinL);                                                                              // orelha
+ if(p.eye>.5){knR(X+2,Y+.5,3,1,KN_C.eyeD);knR(X+2,Y+1.5,1,2,'#f3e9dc');knR(X+3,Y+1.5,1,2,KN_C.eye);knR(X+3,Y+1.5,1,1,KN_C.eyeL);}                  // olho castanho: pálpebra + íris 1x2
+ else{knR(X+2,Y+1.5,3,1,KN_C.eyeD);}
+ knR(X+2,Y+3,1,1,KN_C.cheek);knR(X+4,Y+3.5,1,1,KN_C.eyeD);knR(X+3,Y+4.5,1,1,KN_C.skinL);knR(X+4,Y,1,1,KN_C.skinL);}                          // bochecha, boca, luz no queixo e no nariz
 /* ---- personagem completo ---- (p é uma cópia: o ângulo de repouso da espada comprida é só desenho, não mexe na mola) */
 function drawPlayer(){const p0=knUpdate(),p=Object.assign({},p0,{swa:p0.swa-.95*(1-p0.swF)}),SF=p.swF>.5;KN_F=KN.fx;const sxs=Math.round(P.x-cam+P.w/2),sys=Math.round(P.y+P.h),off=knCanvas();
  const hipX=0,hipY=-(p.hipH+p.bob),shX=hipX+p.lean,shY=hipY-4.2,hx=shX+p.hdx+.6,hy=shY-5.6+p.hdy;
@@ -900,17 +902,17 @@ function drawPlayer(){const p0=knUpdate(),p=Object.assign({},p0,{swa:p0.swa-.95*
  if(off){KN_OFFC.clearRect(0,0,96,72);KN_G=KN_OFFC;KN_X=48;KN_Y=56;}
  if(!SF){knArm(shX-.5,shY+1,gx,gy,false);knSword(gx,gy,p.swa,0);}  // repouso: o braço da espada e a espada ficam atrás do corpo
  else if(p.two<=.5)knArm(shX-1,shY+1,bhx,bhy,false);                    // golpe com uma mão: braço livre atrás
- knLeg(hipX-.5,hipY,bfx,bfy,true);
+ knLeg(hipX-.2,hipY,bfx,bfy,true);
  const bw=KN.flap*.5+p.flap*.5;
- knR(hipX-3+bw*.6,hipY+.5,6,2,KN_C.blueD);knR(hipX-2.5+bw,hipY+2.5,5,1,KN_C.blue);knR(hipX-2+bw*1.5,hipY+3.5,4,1,KN_C.blueD);   // saia do tabardo (balança)
- knLeg(hipX+.5,hipY,ffx,ffy,false);
- for(let r=0;r<5;r++){const u=r/4,cx=shX+(hipX-shX)*u,y=shY+r;if(r===0){knR(cx-3,y,6,1,KN_C.silL);}else if(r===1){knR(cx-3,y,6,1,KN_C.sil);knR(cx-1,y,2,1,KN_C.blueL);}else if(r===4){knR(cx-2.5,y,5,1,KN_C.silD);knR(cx-.5,y,1,1,KN_C.silL);}else{knR(cx-2.5,y,5,1,r===2?KN_C.blueL:KN_C.blue);if(r===2||r===3)knR(cx-.5,y,1,1,KN_C.silL);}}
- knR(shX-3,shY+2,1,2,KN_C.blueD);knR(shX-3.6,shY,3,2,KN_C.silD);
+ knR(hipX-2+bw*.6,hipY+.5,4.5,2,KN_C.blueD);knR(hipX-1.5+bw,hipY+2.5,4,1,KN_C.blue);knR(hipX-1+bw*1.5,hipY+3.5,3,1,KN_C.blueD);   // saia do tabardo (balança)
+ knLeg(hipX+.2,hipY,ffx,ffy,false);
+ for(let r=0;r<5;r++){const u=r/4,cx=shX+(hipX-shX)*u,y=shY+r;if(r===0){knR(cx-2,y,4,1,KN_C.silL);}else if(r===1){knR(cx-2,y,4,1,KN_C.sil);knR(cx,y,2,1,KN_C.blueL);}else if(r===4){knR(cx-1.5,y,4,1,KN_C.silD);knR(cx+.5,y,1,1,KN_C.silL);}else{knR(cx-1.5,y,4,1,r===2?KN_C.blueL:KN_C.blue);if(r===2||r===3)knR(cx+1,y,1,1,KN_C.silL);}}
+ knR(shX-2.4,shY+2,1,2,KN_C.blueD);knR(shX-2.6,shY,2,2,KN_C.silD);
  knHair(hx,hy,p);knFace(hx,hy,p);knFringe(hx,hy,p);
  if(SF)knSword(gx,gy,p.swa,1);                                  // espada à frente nos golpes
  if(!SF)knArm(shX+.5,shY+1,bhx,bhy,true);                       // repouso: braço livre pendendo na frente
  else{knArm(shX+.5,shY+1,gx,gy,true);if(p.two>.5)knArm(shX-.5,shY+1.5,bhx,bhy,false);}   // golpe: braço da espada na frente
- knR(shX-1.5,shY,5,3,KN_C.sil);knR(shX-1.5,shY,5,1,KN_C.silL);knR(shX-1.5,shY+2,5,1,KN_C.silD);knR(shX+1.5,shY+1,1,1,KN_C.silL);knR(shX-.5,shY+1,2,1,KN_C.blueL);   // ombreira grande
+ knR(shX-1.5,shY,4,3,KN_C.sil);knR(shX-1.5,shY,4,1,KN_C.silL);knR(shX-1.5,shY+2,4,1,KN_C.silD);knR(shX+1,shY+1,1,1,KN_C.silL);knR(shX-.5,shY+1,2,1,KN_C.blueL);   // ombreira grande
  if(off){KN_G=null;knBlit(sxs,sys);}}
 /* Sprites originais dos minions. type: 0 guerreiro (martelo), 1 mago (cajado), 2 canhão (carrinho). team: 'red' inimigo, 'blue' aliado */
 function drawMinionSprite(type,x,y,f,team,flash,a){

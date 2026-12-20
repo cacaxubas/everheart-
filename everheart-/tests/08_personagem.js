@@ -36,12 +36,14 @@ const C=E('KN_C');
 const brown=(h,min)=>{const [r,g,b]=hex(h);return r>g&&g>b&&r-b>=min;};
 ok('olhos castanhos (miolo e brilho em marrom vivo, cílios em marrom escuro; nunca verde/azul)',brown(C.eye,60)&&brown(C.eyeL,60)&&brown(C.eyeD,10));
 const lum=h=>{const [r,g,b]=hex(h);return(.299*r+.587*g+.114*b)/255;};
-ok('pele negra: tons de marrom escuro (luminância < 0.35 em pele e sombra)',brown(C.skin,25)&&brown(C.skinD,15)&&lum(C.skin)<.35&&lum(C.skinD)<.25&&lum(C.skinL)<.45);
+ok('pele negra: tons de marrom escuro (luminância < 0.42 na pele, < 0.3 na sombra)',brown(C.skin,25)&&brown(C.skinD,15)&&lum(C.skin)<.42&&lum(C.skinD)<.3&&lum(C.skinL)<.5);
 ok('espada em pixel art entregue pelo usuário: sprite 28x27 com 27 linhas, 12 cores, ponta e cabo nos cantos opostos',E('KN_SW.rows.length===27&&KN_SW.rows.every(r=>r.length===28)&&KN_SW.cols.length===12')&&E('KN_SW.rows[0].slice(-2)!==".."&&KN_SW.rows[26].slice(0,2)!==".."'));
 ok('sprite da espada é criado na tela auxiliar (e cai no desenho antigo sem ela)',E('!!knSwordSprite()'));
-ok('cabelo escuro de tom castanho-preto',[C.hair,C.hairD,C.hairM,C.hairL].every(h=>brown(h,10))&&hex(C.hairD).every(v=>v<45)&&hex(C.hair).every(v=>v<90));
+const faceSrc=html.slice(html.indexOf('function knFace'),html.indexOf('/* ---- personagem completo'));
+ok('rosto de PERFIL: um olho só (sem laço de dois olhos), pequeno (íris 1 px de largura), com nariz e queixo no contorno',!/for\(const ex of/.test(faceSrc)&&/knR\(X\+3,Y\+1\.5,1,2,KN_C\.eye\)/.test(faceSrc)&&/nariz/.test(faceSrc)&&/queixo/.test(faceSrc));
+ok('cabelo escuro de tom castanho-preto',[C.hair,C.hairD,C.hairM,C.hairL].every(h=>brown(h,4))&&hex(C.hairD).every(v=>v<45)&&hex(C.hair).every(v=>v<90));
 ok('tabardo azul e armadura prata',hex(C.blue)[2]>hex(C.blue)[0]+60&&[C.sil,C.silL,C.silD].every(c=>{const v=hex(c);return Math.abs(v[0]-v[2])<45;}));
-ok('cabelo cacheado: 10 tufos de trás/topo + franja de 3 cachos (cada um com aro escuro)',/const T=\[(\[[^\]]+\],?\s*){10}\];/.test(html.slice(html.indexOf('function knHair'),html.indexOf('function knFace')))&&(html.slice(html.indexOf('function knFringe'),html.indexOf('function knFace')).match(/\[-?[\d.]+,-?[\d.]+,[\d.]+\]/g)||[]).length===3);
+ok('cabelo cacheado: 11 tufos de trás/topo + franja de 3 cachos (cada um com aro escuro)',/const T=\[(\[[^\]]+\],?\s*){11}\];/.test(html.slice(html.indexOf('function knHair'),html.indexOf('function knFace')))&&(html.slice(html.indexOf('function knFringe'),html.indexOf('function knFace')).match(/\[-?[\d.]+,-?[\d.]+,[\d.]+\]/g)||[]).length===3);
 
 // ---- 3. todos os estados desenham sem erro (com tela auxiliar e sem ela)
 function estados(b,nome){const {E,ev,step}=b;const pl=x=>E(`P.x=${x};P.y=139;P.vx=0;P.vy=0;P.inv=99;P.hp=P.maxHp;P.dead=false;P.crouch=false;P.h=21;P.sl=0;P.face=1`);let erro=null;
