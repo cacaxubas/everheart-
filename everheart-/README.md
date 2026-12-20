@@ -27,7 +27,7 @@ Mundo 1: floresta inspirada em MOBA, com hordas de minions, loja, miniboss Gromp
 ```
 src/index.html           O jogo (arquivo único, com sprites desenhados em código e o retrato da Cacau embutido)
 src/boss03/              Módulo do miniboss Sentinela Azul (13 scripts entregues prontos, não editar; ver docs/SENTINELA.md)
-assets/images/           Imagens usadas pelo jogo (retrato da Cacau) e a arte original
+assets/images/           Imagens usadas pelo jogo (retrato da Cacau), a arte original e a tela inicial (menu/tela_inicial.jpg; ver docs/MENU.md)
 docs/                    Documentação (mecânicas, parâmetros, bugs, decisões, próximos passos)
 docs/screenshots/        Prints do jogo
 tests/                   Testes automáticos que simulam teclado/mouse (npm test)
@@ -46,7 +46,7 @@ index.html               Redireciona para src/index.html (necessário para GitHu
 - [docs/COMO_PUBLICAR.md](docs/COMO_PUBLICAR.md): como enviar este repositório ao GitHub
 
 ## Testes
-`npm test` (ou `node tests/run-all.js`) roda 8 suítes que simulam teclado e mouse. Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
+`npm test` (ou `node tests/run-all.js`) roda 9 suítes que simulam teclado e mouse (a 09 abre o menu num navegador real e é pulada se o Playwright não estiver instalado). Elas verificam a lógica, **não o visual**: o jogo precisa ser olhado e jogado no navegador.
 
 ## Sobre artes de terceiros
 Minions, Gromp, lobos, baús e o funko são desenhos **originais** em pixel art, inspirados apenas na função de cada personagem. Imagens de referência de outros jogos/marcas ficam **fora** do repositório.
