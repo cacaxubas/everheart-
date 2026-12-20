@@ -28,8 +28,9 @@ let chromium;try{({chromium}=require('playwright'));}catch(e){console.log('PULAD
   u.font='8px "Pixelify Sans"';let big=0;const re=/sayToast\(\s*(?:'([^']*)'|`([^`]*)`)/g;
   return {T,tw:u.measureText('Pressione ESPAÇO para pular e desviar!').width};});
  for(const [n,c] of m.T)ok(n,c);
- // diálogo mais longo do jogo cabe em, no máximo, 4 linhas dentro da caixa (altura 60, linha 11)
- const lin=await p.evaluate(()=>{u.font='8px "Pixelify Sans"';const all=[...TUTORIAL_LINES,...CHEST_LINES].filter(x=>typeof x==='string');let mx=0;for(const t of all){let line='',n=1;for(const w of t.split(' ')){const test=line?line+' '+w:w;if(u.measureText(test).width>244&&line){n++;line=w;}else line=test;}mx=Math.max(mx,n);}return mx;});
+ // diálogo mais longo do jogo cabe em, no máximo, 4 linhas dentro da caixa (altura útil ~39 px, linha 9,5 – arte nova da caixa)
+ const lin=await p.evaluate(()=>{u.font='8px "Pixelify Sans"';const all=[...TUTORIAL_LINES,...CHEST_LINES].filter(x=>typeof x==='string');let mx=0;for(const t of all){let line='',n=1;for(const w of t.split(' ')){const test=line?line+' '+w:w;if(u.measureText(test).width>DLG_BOX.tw&&line){n++;line=w;}else line=test;}mx=Math.max(mx,n);}return mx;});
  ok('nenhuma fala do tutorial/baú passa de 4 linhas na caixa da Cacau (cabe sem cortar): máx '+lin,lin<=4);
+ ok('caixa de diálogo usa a arte nova (PNG embutido, plaquinha Cacau na imagem)',await p.evaluate(()=>NPC_IMG.naturalWidth===948&&NPC_IMG.naturalHeight===367&&DLG_BOX.ty+4*DLG_BOX.lh<=DLG_BOX.y+DLG_BOX.h-10));
  ok('nenhum erro de JavaScript',errs.length===0);
  await b.close();})().catch(e=>{console.log('ERRO '+e.message);process.exit(1);});

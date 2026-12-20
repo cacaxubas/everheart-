@@ -13,6 +13,6 @@ Procure pelo nome da constante com Ctrl+F.
 | `WOLF_CFG` | Arena (largura), distâncias, vidas 60/40, velocidades, danos, tempos dos 3 ataques, fúria, moedas da recompensa (0 = pendente) |
 | `FUNKO_CFG` | Textos do funko e `imgSrc` (coloque aqui a imagem definitiva) |
 | `PACK_CARDS` / `WOLF_CARDS` | Cartas dos pacotes (título/texto; fotos reais pendentes) |
-| `NPC_NAME`, `NPC_IMG` | Nome e retrato da NPC |
+| `NPC_NAME`, `NPC_IMG`, `DLG_BOX` | Nome, arte da caixa de diálogo (retrato + moldura) e área do texto |
 | `OBSTACLES` e `layoutObstacles` | Liga/desliga e posiciona obstáculos por tipo de área |
 | `areas` / `addArea` | Ordem e tamanho das áreas do mundo |
