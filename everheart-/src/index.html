@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Runeterra do Amor – Etapa 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <meta name="claude:search" content="Jogo de plataforma 2D em pixel art jogado com o teclado no navegador. O jogador luta contra hordas de minions, compra itens na loja, enfrenta um monstro da selva e abre um pacote de cartas. Lembra os clássicos de plataforma estilo Super Mario com tema de MOBA.">
 <style>
 :root{color-scheme:dark;--bg:#17141f;--fg:#efe9f7;--mut:#b6adc5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -15,11 +16,139 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:
 #ui{pointer-events:none}
 p{margin:0;font-size:14px;color:var(--mut);text-align:center;line-height:1.5}
 b{color:var(--fg)}
+/* MENU (tela inicial, coleção, conquistas, pausa): estilos escopados em #ov */
+#ov .scr{position:absolute;inset:0;display:none}
+#ov .scr.on{display:block}
+#ov svg{display:block}
+#ov .px{display:inline-block}
+#ov .dim{position:absolute;inset:0;background:rgba(20,8,36,.35)}
+#ov .panel{position:absolute;left:40px;top:21px;width:561px;height:283px;background:#3a1741;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px),0 8px,8px 8px)}
+#ov .panel::before{content:"";position:absolute;inset:3px;background:#4a2a78;clip-path:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px),0 6px,6px 6px);z-index:0}
+#ov .panel::after{content:"";position:absolute;inset:6px;background:#2b1546;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);z-index:0}
+#ov .panel>*{position:absolute;z-index:1}
+#ov .nb{isolation:isolate;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+#ov .nb::before{content:"";position:absolute;inset:2px;background:var(--f);clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px);z-index:-1}
+#ov .ttl{font-family:"DotGothic16","Pixelify Sans",monospace;left:28px;top:12px;font-size:36px;line-height:1;white-space:nowrap;color:transparent;background:linear-gradient(#ffeae0 0 52%,#ffdf9a 52% 70%,#f4bd55 70% 88%,#e0983a 88%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 0 0 #371a2c) drop-shadow(-2px 0 0 #371a2c) drop-shadow(0 2px 0 #371a2c) drop-shadow(0 -2px 0 #371a2c)}
+#ov .ttl.a{left:72px;top:14px}
+#ov .tro{left:25px;top:10px;width:39px}
+#ov .back{font-family:"DotGothic16","Pixelify Sans",monospace;right:17px;top:17px;width:98px;height:25px;--f:#6a3ab0;background:#381451;color:#fff;font-size:17px;border:0;padding:0;cursor:pointer;display:grid;place-items:center}
+#ov .tab{font-family:"DotGothic16","Pixelify Sans",monospace;left:26px;top:64px;width:173px;height:25px;--f:#3a2061;background:#371746;color:#d0b6f5;font-size:17px;display:grid;place-items:center}
+#ov .tab.on{--f:#a76cec;background:#3c1159;color:#fff7ff}
+#ov .tab.t2{left:207px;width:137px}
+#ov .cnt{font-family:"DotGothic16","Pixelify Sans",monospace;right:29px;top:66px;font-size:19px;color:#f9d88f}
+#ov .slots{left:26px;top:111px;display:grid;grid-template-columns:repeat(8,56px);gap:8px}
+#ov .slot{position:relative;height:67px;--f:#3a2061;background:#371844;clip-path:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);isolation:isolate;display:grid;place-items:center;font:24px "DotGothic16",monospace;color:#8e6bc9}
+#ov .slot::before{content:"";position:absolute;inset:2px;background:#3a2061;clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px);z-index:-1}
+#ov .slot::after{content:"";position:absolute;inset:6px;border:1px dashed #53358a;z-index:-1}
+#ov .empty{left:0;right:0;top:0;bottom:0;text-align:center}
+#ov .empty .ic{position:absolute;left:261px;top:104px;width:39px}
+#ov .empty b{position:absolute;left:0;right:0;top:151px;font-size:36px;font-weight:400;color:#a891e0;font-family:"DotGothic16","Pixelify Sans",monospace;}
+#ov .empty p{position:absolute;left:0;right:0;top:199px;margin:0;font-size:17px;color:#8a74c0;font-family:"DotGothic16","Pixelify Sans",monospace;}
+#ov .dock{position:absolute;left:277px;top:312px}
+#ov .vol{position:relative;width:135px;height:38px;background:#4d2258;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);isolation:isolate}
+#ov .vol::before{content:"";position:absolute;inset:3px;background:#311445;clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px);z-index:-1}
+#ov .vol .sk{position:absolute;left:9px;top:8px;width:24px;background:none;border:0;padding:0;cursor:pointer}
+#ov .vol .b{position:absolute;bottom:7px;width:15px;padding:0;border:2px solid #2b0d41;background:linear-gradient(#6a449f 0 3px,#4a2978 3px);cursor:pointer}
+#ov .vol .b.f{border-color:#47083d;background:linear-gradient(#ffc2e4 0 3px,#e0468e 3px)}
+#ov .vol.m .b.f{border-color:#2b0d41;background:linear-gradient(#8a7aa6 0 3px,#6c5a86 3px)}
+#ov .vol.m .sk::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:3px;background:#ff5fa2;transform:rotate(-40deg)}
+#ov .gear{position:absolute;right:12px;top:12px;width:29px;height:29px;display:grid;place-items:center;background:rgba(30,12,52,.55);border:2px solid rgba(246,233,255,.55);border-radius:6px;padding:0;cursor:pointer;opacity:.75}
+#ov .gear:hover{opacity:1}
+#ov .gear svg{width:18px}
+#ov .pm{position:absolute;inset:0;display:none}
+#ov .pm.on{display:block}
+#ov .pp{position:absolute;left:50%;top:8%;width:40%;transform:translateX(-50%);padding:9px 15px 17px;background:rgba(255,235,245,.2);border:2px solid rgba(255,255,255,.3)}
+#ov .pp h2{margin:0 0 9px;text-align:center;font-weight:700;font-size:45px;line-height:1.1;color:#6e3a55;text-shadow:4px 4px 0 #1a0a14;-webkit-text-stroke:1px #3a1830}
+#ov .it{display:block;width:100%;text-align:left;font:500 22px "Pixelify Sans",monospace;color:#fff;background:none;border:2px solid transparent;border-radius:10px;padding:4px 12px;margin:1px 0;text-shadow:1px 1px 0 rgba(40,10,30,.6);cursor:pointer}
+#ov .it:hover,#ov .it.sel{border-color:#6e3a55;background:rgba(110,58,85,.28)}
+#ov .vrow{display:flex;align-items:center;justify-content:space-between;padding:5px 12px 0;font-size:22px;color:#fff;text-shadow:1px 1px 0 rgba(40,10,30,.6)}
+#ov .cf{display:none;text-align:center}
+#ov .cf p{font-size:22px;margin:6px 0 13px;color:#fff;text-shadow:1px 1px 0 rgba(40,10,30,.6)}
+#ov .cf .row{display:flex;gap:13px;justify-content:center}
+#ov .cf .it{width:auto;text-align:center;padding:4px 19px;border-color:#6e3a55}
+#ov .cf .it.y{background:rgba(236,78,148,.55)}
+#ov .empty .ic{width:40px}
+#ov .gear svg{width:18px}
+#ov .vol .sk{width:24px}
+#ov .ttl span[data-px]{width:30px!important}
+#ov .plate{position:absolute;inset:0;width:640px;height:360px;display:block}
+#ov .hs{position:absolute;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+#ov .hs:hover{background:rgba(255,255,255,.14);box-shadow:0 0 0 2px #fff0f6}
+#ov{position:absolute;left:0;top:0;width:640px;height:360px;transform-origin:0 0;z-index:5;pointer-events:none;font-family:"Pixelify Sans",ui-monospace,monospace;color:#f6e9ff;user-select:none}
+#ov .scr.on,#ov .gear,#ov .pm.on{pointer-events:auto}
+#ov .gear[hidden]{display:none}
+#ov button{font-family:inherit}
+#ov button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#ov #sc-col .dim,#ov #sc-ach .dim{background:rgba(20,8,36,.55);backdrop-filter:blur(1.5px)}
+#ov .vol{flex:none}
+#ov .pp{width:54%;background:rgba(46,18,70,.9);border:3px solid #ff9ccb}
+#ov .pp h2{color:#ff9ccb;-webkit-text-stroke:1px #3a1040;text-shadow:3px 3px 0 #1a0a14}
+#ov .it:hover,#ov .it:focus-visible,#ov .it.sel{border-color:#ff9ccb;background:rgba(236,78,148,.28)}
+#ov .it{white-space:nowrap;font-size:20px}
+#ov .pp h2{font-size:40px}
+#ov .plate{pointer-events:auto}
+#ov .plate.off{display:none}
+#ov .empty{pointer-events:none}   /* a camada cobre o painel todo: não pode roubar o clique do Voltar */
+#ov .tab{border:0;padding:0;cursor:pointer}
+#ov .tab:not(.on):hover{--f:#4a2a78}
+#ov .slot.has{--f:#3a2061}
+#ov .slot.has::after{border-color:transparent}
+#ov .mini{position:relative;width:38px;height:52px;background:#e9d7a4;padding:2px}
+#ov .mini i{display:block;width:100%;height:100%;background:#2b2140;font-style:normal;text-align:center;font:600 8px/1 "DotGothic16","Pixelify Sans",monospace;color:#fff;padding-top:4px}
+#ov .mini i b{display:block;margin:5px auto 0;width:24px;height:18px;background:#4d4058}
+#ov .mini i u{display:block;margin:3px auto 0;width:9px;height:8px;text-decoration:none;color:#e8404f;font-size:9px}
+#ov .mini.fk{width:42px;height:57px;background:none;padding:0}
+#ov .mini.fk canvas{width:42px;height:57px;image-rendering:pixelated;display:block}
+#ov .slot .q{opacity:.9}
+#ov .note2{position:absolute;left:0;right:0;top:248px;text-align:center;font:15px "DotGothic16","Pixelify Sans",monospace;color:#8a74c0}
+
+#ov .it:focus-visible{border-color:#6e3a55;background:rgba(110,58,85,.28)}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="c" width="320" height="180"></canvas><canvas id="ui" width="960" height="540"></canvas></div>
-<p><b>A/D ou setas:</b> andar · <b>Espaço:</b> pular · <b>J:</b> espada · <b>Shift:</b> abaixar/deslizar (desvia dos tiros, mas não ataca) · <b>C:</b> interagir · <b>P:</b> loja · <b>V:</b> tropas aliadas · <b>M:</b> áudio · <b>Enter:</b> continuar</p>
+<div id="stage"><canvas id="c" width="320" height="180"></canvas><canvas id="ui" width="960" height="540"></canvas>
+<div id="ov" aria-live="polite">
+ <img class="plate" id="ov-plate" alt="Everheart — Seu presente de natal, aproveita. Eu te amo" src="../assets/images/menu/tela_inicial.jpg" draggable="false">   <!-- fundo da tela inicial, da coleção e das conquistas -->
+ <section class="scr on" id="sc-title" aria-label="Tela inicial">
+  <button class="hs" data-go="col" aria-label="Coleção" style="left:5.8%;top:61.4%;width:10.5%;height:18.1%"></button>
+  <button class="hs" data-go="start" id="ov-start" aria-label="Iniciar" style="left:35.7%;top:66.7%;width:28.6%;height:12.8%"></button>
+  <button class="hs" data-go="ach" aria-label="Conquistas" style="left:83.6%;top:61.4%;width:10.6%;height:18.1%"></button>
+ </section>
+ <section class="scr" id="sc-col" aria-label="Coleção">
+  <div class="dim"></div>
+  <div class="panel">
+   <div class="ttl">Coleção</div><button class="back nb" data-go="title">Voltar</button>
+   <button class="tab nb on" data-tab="cards">Cartinhas TCG</button><button class="tab nb t2" data-tab="toys">Bonecos</button><div class="cnt" id="ov-cnt">0/8</div>
+   <div class="slots" id="ov-slots"></div>
+   <div class="note2" id="ov-note"></div>
+  </div>
+  <div class="dock"><div class="vol"></div></div>
+ </section>
+ <section class="scr" id="sc-ach" aria-label="Conquistas">
+  <div class="dim"></div>
+  <div class="panel">
+   <div class="tro" data-px="cup"></div><div class="ttl a">Conquistas</div><button class="back nb" data-go="title">Voltar</button>
+   <div class="empty"><div class="ic" data-px="cup"></div><b>Em breve</b><p>O livro de missões será aberto aqui.</p></div>
+  </div>
+  <div class="dock"><div class="vol"></div></div>
+ </section>
+ <button class="gear" id="ov-gear" hidden tabindex="-1" aria-label="Abrir menu de pausa"><span data-px="gear"></span></button>
+ <div class="pm" id="ov-pm">
+  <div class="dim" style="background:rgba(20,8,36,.5)"></div>
+  <div class="pp" role="dialog" aria-label="Pausa">
+   <h2>PAUSA</h2>
+   <div id="ov-menu">
+    <button class="it" id="ov-resume">Continuar</button>
+    <button class="it" id="ov-restart">Reiniciar fase</button>
+    <button class="it" id="ov-tomenu">Voltar ao menu inicial</button>
+    <div class="vrow"><span>Volume</span><div class="vol"></div></div>
+   </div>
+   <div class="cf" id="ov-cf"><p id="ov-cft"></p><div class="row"><button class="it y" id="ov-yes">Sim</button><button class="it" id="ov-no">Não</button></div></div>
+  </div>
+ </div>
+</div>
+</div>
+<p><b>A/D ou setas:</b> andar · <b>Espaço:</b> pular · <b>J:</b> espada · <b>Shift:</b> abaixar/deslizar (desvia dos tiros, mas não ataca) · <b>C:</b> interagir · <b>P:</b> loja · <b>V:</b> tropas aliadas · <b>M:</b> áudio · <b>Enter:</b> continuar · <b>Esc:</b> pausa</p>
 <p>Runeterra do Amor — versão de desenvolvimento. As artes ainda são provisórias.</p>
 <!-- Sentinela Azul: módulo Boss03 (arquivos entregues, sem alteração; ordem de carregamento importa). Se faltarem, o jogo roda normalmente sem o chefe. -->
 <script src="boss03/config.js"></script>
@@ -56,10 +185,10 @@ function uiReset(){u.setTransform(3,0,0,3,0,0);u.clearRect(0,0,W,H);u.shadowColo
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.abs(a-b);
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));};
-const keys={};let MUTE=false,AC=null;
+const keys={};let MUTE=false,AC=null,VOLK=1;   // VOLK: volume do menu (0..5/3; 1 = volume original)
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyM')MUTE=!MUTE;});
 addEventListener('keyup',e=>keys[e.code]=false);
-function snd(f=300,d=.08,ty='square'){if(MUTE)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=f;v.gain.value=.035;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function snd(f=300,d=.08,ty='square'){if(MUTE||VOLK<=0)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=ty;o.frequency.value=f;v.gain.value=.035*VOLK;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 const left=()=>keys.KeyA||keys.ArrowLeft,right=()=>keys.KeyD||keys.ArrowRight;
 let t=0,cam=0,last=performance.now(),toast='',toastT=0,dialogue=null,dialogueIndex=0,paused=false,shopOpen=false;
 const parts=[],shots=[],floatTexts=[];
@@ -709,10 +838,113 @@ function draw(){const z=grompZoom();if(z>1.001){g.save();g.translate(W/2,H/2);g.
 addEventListener('keydown',e=>{if(shopOpen&&!e.repeat&&(e.code==='KeyP'||e.code==='Escape')){closeShop();pPrev=true;return;}if(shopOpen&&e.code.startsWith('Digit')){const n=Number(e.code.slice(5));if(n>=1&&n<=6)buyItem(SHOP_ITEMS[n-1].id);}if(dialogue&&!e.repeat&&e.code==='Space'){e.preventDefault();advanceDialogue();spacePrev=true;}if(dialogue&&!e.repeat&&e.code==='Escape'){skipDialogue();spacePrev=true;}});
 cv.addEventListener('click',packNext);
 /* Loja é acionada por P. Progressão e áreas seguras são controladas por estado. */
-function frame(n){const dt=Math.min(.033,(n-last)/1000);last=n;if(!paused)update(dt);if(packState==='shaking'&&performance.now()-packT>900){packState='opened';cardIndex=0;cardUp=false;}uiReset();draw();requestAnimationFrame(frame);}
+/* ---------------- MENU: tela inicial, coleção, conquistas, pausa e volume (ver docs/MENU.md) ----------------
+   Visual = proposta aprovada (assets/images/menu/tela_inicial.jpg + painéis em HTML/CSS 640x360 = 2x do jogo 320x180, sobrepostos ao palco).
+   A lógica do jogo não é tocada: o menu só pausa o loop (MENU.block), liga o tutorial no INICIAR e guarda coleção/volume.
+   Sem DOM completo (ex.: testes em Node) o menu fica desligado e o jogo começa direto, como antes. */
+const MENU={on:false,block:false,screen:'play',pause:false};
+const COLL={cards:{},funko:false},SET={lvl:3};
+const META_KEY='everheart.meta.v1',COLL_TOTAL=()=>PACK_CARDS.length+WOLF_CARDS.length;
+function metaLoad(){let s=null;try{s=localStorage.getItem(META_KEY)}catch(e){}if(!s){try{if(typeof window.name==='string'&&window.name.indexOf('EH:')===0)s=window.name.slice(3)}catch(e){}}try{return s?JSON.parse(s)||{}:{}}catch(e){return{}}}
+function metaSave(){const s=JSON.stringify({cards:COLL.cards,funko:COLL.funko,lvl:SET.lvl,mute:MUTE});try{localStorage.setItem(META_KEY,s)}catch(e){}try{window.name='EH:'+s}catch(e){}}
+(function(){const m=metaLoad();if(m.cards&&typeof m.cards==='object')COLL.cards=m.cards;COLL.funko=!!m.funko;if(Number.isInteger(m.lvl))SET.lvl=clamp(m.lvl,0,5);MUTE=!!m.mute;VOLK=SET.lvl/3;})();
+const collSlots=()=>[...PACK_CARDS.map((c,i)=>({k:'g'+i,title:c.title})),...WOLF_CARDS.map((c,i)=>({k:'w'+i,title:c.title}))];
+/* coleção real: uma carta entra quando é REVELADA no pacote (Gromp: 3, Lobos: 5); o Funko entra quando é entregue */
+MENU.tick=function(){
+ if(packState==='opened'&&cardUp){const k=(curPack===PACKS.gromp?'g':'w')+cardIndex;if(!COLL.cards[k]){COLL.cards[k]=1;metaSave();}}
+ if(funkoOwned&&!COLL.funko){COLL.funko=true;metaSave();}
+ if(MENU._m!==MUTE){MENU._m=MUTE;metaSave();}};
+/* efeitos do Boss03 também obedecem ao volume (envolvidos aqui; o módulo continua intacto) */
+if(typeof Boss03!=='undefined'&&Boss03.Sound&&!Boss03.Sound.__vol){const S=Boss03.Sound,t0=S.tone,n0=S.noise;S.__vol=1;
+ S.tone=function(f,d,ty,v,f2){if(VOLK<=0||MUTE)return;return t0.call(this,f,d,ty,(v||.05)*VOLK,f2)};
+ S.noise=function(d,v,f){if(VOLK<=0||MUTE)return;return n0.call(this,d,(v||.08)*VOLK,f)};}
+(function(){
+ let ov=null;try{ov=(typeof document!=='undefined'&&typeof document.createElement==='function'&&document.getElementById('ov'))||null}catch(e){}
+ if(!ov||typeof ov.querySelectorAll!=='function')return;
+ MENU.on=true;MENU.block=true;MENU.screen='title';
+ const $=id=>document.getElementById(id),Q=s=>[...ov.querySelectorAll(s)];
+ const M={gear:[["...###...",".#.###.#.","..#####..","###...###","###...###","###...###","..#####..",".#.###.#.","...###..."],{'#':"#f6e9ff"}],
+  spk:[["...w....","..ww..w.","wwww.w.w","wwww.w.w","wwww.w.w","..ww..w.","...w...."],{w:"#f6c6ea"}],
+  cup:[["..yyyyyyyyy..",".yyllyyyyyyy.","y.ydpppppdy.y","y.yddpppddy.y","y.ydddpdddy.y",".yyddddddyy..","..yyyddyyy...","....yyyyy....",".....yyy.....",".....yyy.....","....yyyyy....","..ooooooooo..",".ooooooooooo."],{y:"#ffc933",l:"#fff0a0",d:"#e0901c",p:"#ff5fa2",o:"#b5651d"}]};
+ const px=k=>{const[m,p]=M[k];return `<svg viewBox="0 0 ${m[0].length} ${m.length}" style="width:100%;height:auto" shape-rendering="crispEdges">`+m.map((r,y)=>[...r].map((c,x)=>p[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${p[c]}"/>`:"").join("")).join("")+"</svg>"};
+ Q('[data-px]').forEach(e=>e.innerHTML=px(e.dataset.px));
+ try{if(document.fonts&&document.fonts.load){document.fonts.load('16px "Pixelify Sans"');document.fonts.load('16px "DotGothic16"');}}catch(e){}
+ /* escala 640x360 -> tamanho real do palco */
+ const stage=$('stage');
+ function fit(){ov.style.transform='scale('+(stage.clientWidth/640)+','+(stage.clientHeight/360)+')';}
+ addEventListener('resize',fit);if(typeof ResizeObserver!=='undefined')new ResizeObserver(fit).observe(stage);fit();
+ /* volume: 5 barras + mudo (valem de verdade: ver snd() e Boss03.Sound) */
+ const hs=[8,12,16,20,24];
+ function vol(){Q('.vol').forEach(v=>{v.className='vol'+(MUTE?' m':'');v.innerHTML='<button class="sk" aria-label="Mudo" aria-pressed="'+MUTE+'">'+px('spk')+'</button>'+hs.map((h,i)=>`<button class="b${i<SET.lvl?' f':''}" style="left:${41+18*i}px;height:${h}px" aria-label="Volume ${i+1}" data-v="${i+1}"></button>`).join('');});}
+ function setLvl(n){SET.lvl=n;VOLK=n/3;if(n>0)MUTE=false;metaSave();vol();snd(520,.08);}
+ function toggleMute(){MUTE=!MUTE;metaSave();vol();}
+ /* navegação */
+ let tab='cards';
+ const blur=()=>{try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}};
+ function show(id){
+  MENU.screen=id;$('ov-plate').classList.toggle('off',id==='play');Q('.scr').forEach(s=>s.classList.toggle('on',s.id==='sc-'+id));
+  $('ov-gear').hidden=(id!=='play');MENU.block=(id!=='play')||MENU.pause;
+  if(id==='col')renderColl();if(id==='col'||id==='ach')vol();
+  blur();if(id==='title'){const b=$('ov-start');b&&b.focus&&b.focus();}else if(id==='col'||id==='ach'){const b=ov.querySelector('#sc-'+id+' .back');b&&b.focus&&b.focus();}}
+ function funkoIcon(c){const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  if(FUNKO_IMG&&FUNKO_IMG.complete&&FUNKO_IMG.naturalWidth){x.drawImage(FUNKO_IMG,0,0,56,76);return;}
+  const r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  r(0,0,56,76,'#e9e6f2');r(2,2,52,72,'#4b3a7a');r(3,3,50,10,'#6a5aa8');r(24,5,6,5,'#ffd54a');
+  r(6,16,44,42,'#1d1830');r(18,18,4,6,'#8f7bb8');r(34,18,4,6,'#8f7bb8');r(17,22,22,16,'#b9a7d9');r(21,28,4,4,'#111');r(31,28,4,4,'#111');r(26,34,4,2,'#111');
+  r(21,40,14,12,'#6d7a96');r(19,52,8,4,'#454f6b');r(29,52,8,4,'#454f6b');r(8,18,3,32,'rgba(255,255,255,.13)');
+  r(6,62,44,9,'#f6f2d8');r(9,64,16,2,'#4b3a7a');r(9,67,28,2,'#6a5aa8');}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function renderColl(){
+  Q('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const box=$('ov-slots');let n=0,tot=0,note='';
+  if(tab==='cards'){const L=collSlots();tot=L.length;box.innerHTML=L.map(s=>{const has=!!COLL.cards[s.k];if(has)n++;return has?`<div class="slot has" title="${esc(s.title)}"><div class="mini"><i>${esc(s.title)}<b></b><u>♥</u></i></div></div>`:'<div class="slot"><span class="q">?</span></div>';}).join('');}
+  else{tot=1;n=COLL.funko?1:0;box.innerHTML=COLL.funko?`<div class="slot has" title="${esc(FUNKO_CFG.name)}"><div class="mini fk"><canvas width="56" height="76"></canvas></div></div>`:'<div class="slot"><span class="q">?</span></div>';
+   const c=box.querySelector('canvas');if(c)funkoIcon(c);note=COLL.funko?FUNKO_CFG.name+' · '+FUNKO_CFG.rarity:'Derrote os Lobos para ganhar o primeiro boneco.';}
+  $('ov-cnt').textContent=n+'/'+tot;$('ov-note').textContent=note;}
+ function startGame(){show('play');setTimeout(startTutorial,350);}
+ function goto(h){try{history.replaceState(null,'',location.pathname+location.search+(h||''));}catch(e){}try{location.reload();}catch(e){}}
+ /* pausa */
+ const pm=$('ov-pm'),menuEl=$('ov-menu'),cf=$('ov-cf');let act=null;
+ function openPause(){if(MENU.screen!=='play'||MENU.pause)return;MENU.pause=true;MENU.block=true;menuEl.style.display='';cf.style.display='none';pm.classList.add('on');vol();$('ov-resume').focus();}
+ function closePause(){MENU.pause=false;MENU.block=(MENU.screen!=='play');pm.classList.remove('on');menuEl.style.display='';cf.style.display='none';blur();}
+ function ask(t,a){act=a;$('ov-cft').textContent=t;menuEl.style.display='none';cf.style.display='block';$('ov-no').focus();}
+ function cancelAsk(){menuEl.style.display='';cf.style.display='none';$('ov-resume').focus();}
+ $('ov-gear').onclick=openPause;$('ov-resume').onclick=closePause;
+ $('ov-restart').onclick=()=>ask('Reiniciar a fase?',()=>goto('#jogar'));
+ $('ov-tomenu').onclick=()=>ask('Voltar ao menu inicial?',()=>goto(''));
+ $('ov-yes').onclick=()=>{const a=act;act=null;a&&a();};$('ov-no').onclick=cancelAsk;
+ ov.addEventListener('click',e=>{
+  const b=e.target.closest('.b'),s=e.target.closest('.sk'),go=e.target.closest('[data-go]'),tb=e.target.closest('[data-tab]');
+  if(b){const n=+b.dataset.v;setLvl(SET.lvl===n?n-1:n);return;}
+  if(s){toggleMute();return;}
+  if(tb){tab=tb.dataset.tab;renderColl();return;}
+  if(go){const d=go.dataset.go;if(d==='start')startGame();else show(d);}});
+ /* teclado: com o menu aberto, o jogo não recebe teclas (captura antes dos ouvintes do jogo) */
+ addEventListener('keydown',e=>{
+  const c=e.code;
+  if(c==='Escape'){
+   if(MENU.screen==='col'||MENU.screen==='ach'){show('title');e.stopImmediatePropagation();return;}
+   if(MENU.screen==='title'){e.stopImmediatePropagation();return;}
+   if(MENU.pause){if(cf.style.display==='block')cancelAsk();else closePause();e.stopImmediatePropagation();return;}
+   if(!dialogue&&!shopOpen&&packState==='none'){openPause();e.stopImmediatePropagation();}
+   return;}
+  if(!MENU.block)return;
+  if(c==='KeyM'&&!e.repeat)toggleMute();
+  if(c==='ArrowUp'||c==='ArrowDown'||c==='ArrowLeft'||c==='ArrowRight'){
+   const root=MENU.pause?pm:ov.querySelector('.scr.on'),L=[...root.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&!b.classList.contains('b')&&!b.classList.contains('sk')),i=L.indexOf(document.activeElement),d=(c==='ArrowUp'||c==='ArrowLeft')?-1:1;
+   if(L.length){L[(i+d+L.length)%L.length].focus();e.preventDefault();}}
+  e.stopImmediatePropagation();},true);
+ const auto=(typeof location!=='undefined'&&location.hash==='#jogar');
+ vol();renderColl();
+ if(auto){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}startGame();}
+ else{const b=$('ov-start');b&&b.focus&&b.focus();}
+})();
+const TUTORIAL_LINES=['Seja bem vindo a fase 1','Essa fase é baseada no jogo que você mais joga na vida, então você nao deve ter dificuldade','Ao passar por certas moitas, ao aparecer um símbolo !, você deve usar a tecla C para verificar o que tem lá dentro.','Também, ao andar pelo mapa, aparecerão minions, ao derrotados, te darão moedas, que deverão ser usadas pra comprar itens na loja','Pra acessar a loja, pressione P','Pra passar para a próxima fase, você deve ter todos os 6 itens.'];
+function startTutorial(){startDialogue(TUTORIAL_LINES);}
+function frame(n){const dt=Math.min(.033,(n-last)/1000);last=n;if(!paused&&!MENU.block)update(dt);MENU.tick();if(packState==='shaking'&&performance.now()-packT>900){packState='opened';cardIndex=0;cardUp=false;}uiReset();draw();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 /* Tutorial inicial, em sequência, antes do jogador avançar. */
-setTimeout(()=>startDialogue(['Seja bem vindo a fase 1','Essa fase é baseada no jogo que você mais joga na vida, então você nao deve ter dificuldade','Ao passar por certas moitas, ao aparecer um símbolo !, você deve usar a tecla C para verificar o que tem lá dentro.','Também, ao andar pelo mapa, aparecerão minions, ao derrotados, te darão moedas, que deverão ser usadas pra comprar itens na loja','Pra acessar a loja, pressione P','Pra passar para a próxima fase, você deve ter todos os 6 itens.']),350);
+if(!MENU.on)setTimeout(startTutorial,350);   // com o menu ligado, o tutorial começa no INICIAR
 </script>
 </body>
 </html>
