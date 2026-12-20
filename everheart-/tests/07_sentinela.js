@@ -45,7 +45,7 @@ const ev=(t,c)=>H[t].forEach(f=>f({code:c,repeat:false,preventDefault(){}}));
 const step=n=>{for(let i=0;i<n;i++){now+=16.7;const f=raf;raf=null;f(now)}};
 const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
 const hold=(k,n)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
-const place=(x)=>E(`P.x=${x};P.y=146;P.vx=0;P.vy=0;P.inv=0;P.dead=false;P.crouch=false;P.h=14;P.hp=P.maxHp;P.face=1`);
+const place=(x)=>E(`P.x=${x};P.y=139;P.vx=0;P.vy=0;P.inv=0;P.dead=false;P.crouch=false;P.h=21;P.hp=P.maxHp;P.face=1`);
 const bs=()=>E('COL.boss.state');
 const wallsClosed=()=>E('(()=>{const cl=COL.A.x1/T,cr=COL.A.x2/T-1;let a=0,b=0;for(let r=0;r<10;r++){if(map[r][cl]===2)a++;if(map[r][cr]===2)b++;}return a===10&&b===10})()');
 const wallsOpen=()=>E('(()=>{const cl=COL.A.x1/T,cr=COL.A.x2/T-1;for(let r=0;r<10;r++)if(map[r][cl]||map[r][cr])return false;return true})()');

@@ -15,7 +15,7 @@ const E=s=>vm.runInContext(s,sb);const ok=(n,c)=>console.log((c?'OK  ':'FALHOU '
  console.log('composicao das hordas:',[0,1,2,3,4,5].map(h=>E(`hordeEnemies(${h}).map(e=>e.type).join('')`)).join(' | '));
  // escolhe a horda com guerreiro + outro tipo
  const h=[0,1,2,3,4,5].find(h=>{const t=E(`hordeEnemies(${h}).map(e=>e.type)`);return t.includes(0)&&t.some(x=>x!==0)});
- E(`P.x=areaForHorde(${h}).x1+150;P.y=146;P.hp=P.maxHp;P.inv=0`);step(3);
+ E(`P.x=areaForHorde(${h}).x1+150;P.y=139;P.hp=P.maxHp;P.inv=0`);step(3);
  E("allyCanSummon=true;alliesSummoned=false;allies=[];summonAllies()");
  ok('3 aliados convocados',E('allies.length===3'));
  // mata todos os guerreiros inimigos e conta a vida dos outros

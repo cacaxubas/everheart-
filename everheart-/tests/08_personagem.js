@@ -19,15 +19,15 @@ function boot(withOffscreen){
 (async()=>{
 const {E,ev,step}=boot(true);
 await new Promise(r=>setTimeout(r,450));step(3);ev('keydown','Escape');ev('keyup','Escape');step(2);
-const place=x=>E(`P.x=${x};P.y=146;P.vx=0;P.vy=0;P.inv=99;P.hp=P.maxHp;P.dead=false;P.crouch=false;P.h=14;P.sl=0;P.face=1`);
+const place=x=>E(`P.x=${x};P.y=139;P.vx=0;P.vy=0;P.inv=99;P.hp=P.maxHp;P.dead=false;P.crouch=false;P.h=21;P.sl=0;P.face=1`);
 const hold=(k,n)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
 
 // ---- 1. hitbox, física e controles intactos
-ok('hitbox do jogador continua 10x14 (colisão não muda com o desenho)',E('P.w===10&&P.h===14'));
+ok('hitbox do jogador agora é 10x21 (altura do desenho)',E('P.w===10&&P.h===21'));
 place(110);step(30);ok('parado no chão: pés na linha do chão (y+h = 160)',E('P.ground&&P.y+P.h===160'));
 ev('keydown','Space');step(3);ok('pulo continua com a mesma força (vy inicial perto de -255)',E('P.vy<-190&&P.vy>-256'));ev('keyup','Space');
 step(80);place(5200);step(5);ev('keydown','KeyD');step(60);ok('velocidade máxima de corrida continua 95 px/s',E('Math.abs(P.vx)<=95.01&&Math.abs(P.vx)>90'));ev('keyup','KeyD');step(20);
-step(40);place(110);step(5);ev('keydown','ShiftLeft');step(6);ok('abaixar continua reduzindo a hitbox para 8 de altura',E('P.crouch&&P.h===8'));ev('keyup','ShiftLeft');step(10);
+step(40);place(110);step(5);ev('keydown','ShiftLeft');step(6);ok('abaixar reduz a hitbox para 10 de altura (cabe sob o portão de 10 px)',E('P.crouch&&P.h===10'));ev('keyup','ShiftLeft');step(10);
 ok('desenho não altera o estado do jogador (x, y, hp)',(()=>{place(110);step(10);const a=E('[P.x,P.y,P.hp,P.vx,P.vy]').join();E('drawPlayer();drawPlayer()');return E('[P.x,P.y,P.hp,P.vx,P.vy]').join()===a;})());
 
 // ---- 2. aparência: olhos castanhos, cabelo escuro, tabardo azul, armadura prata
@@ -35,12 +35,16 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const C=E('KN_C');
 const brown=(h,min)=>{const [r,g,b]=hex(h);return r>g&&g>b&&r-b>=min;};
 ok('olhos castanhos (miolo e brilho em marrom vivo, cílios em marrom escuro; nunca verde/azul)',brown(C.eye,60)&&brown(C.eyeL,60)&&brown(C.eyeD,10));
+const lum=h=>{const [r,g,b]=hex(h);return(.299*r+.587*g+.114*b)/255;};
+ok('pele negra: tons de marrom escuro (luminância < 0.35 em pele e sombra)',brown(C.skin,25)&&brown(C.skinD,15)&&lum(C.skin)<.35&&lum(C.skinD)<.25&&lum(C.skinL)<.45);
+ok('espada em pixel art entregue pelo usuário: sprite 28x27 com 27 linhas, 12 cores, ponta e cabo nos cantos opostos',E('KN_SW.rows.length===27&&KN_SW.rows.every(r=>r.length===28)&&KN_SW.cols.length===12')&&E('KN_SW.rows[0].slice(-2)!==".."&&KN_SW.rows[26].slice(0,2)!==".."'));
+ok('sprite da espada é criado na tela auxiliar (e cai no desenho antigo sem ela)',E('!!knSwordSprite()'));
 ok('cabelo escuro de tom castanho-preto',[C.hair,C.hairD,C.hairM,C.hairL].every(h=>brown(h,10))&&hex(C.hairD).every(v=>v<45)&&hex(C.hair).every(v=>v<90));
 ok('tabardo azul e armadura prata',hex(C.blue)[2]>hex(C.blue)[0]+60&&[C.sil,C.silL,C.silD].every(c=>{const v=hex(c);return Math.abs(v[0]-v[2])<45;}));
 ok('cabelo cacheado: 10 tufos de trás/topo + franja de 3 cachos (cada um com aro escuro)',/const T=\[(\[[^\]]+\],?\s*){10}\];/.test(html.slice(html.indexOf('function knHair'),html.indexOf('function knFace')))&&(html.slice(html.indexOf('function knFringe'),html.indexOf('function knFace')).match(/\[-?[\d.]+,-?[\d.]+,[\d.]+\]/g)||[]).length===3);
 
 // ---- 3. todos os estados desenham sem erro (com tela auxiliar e sem ela)
-function estados(b,nome){const {E,ev,step}=b;const pl=x=>E(`P.x=${x};P.y=146;P.vx=0;P.vy=0;P.inv=99;P.hp=P.maxHp;P.dead=false;P.crouch=false;P.h=14;P.sl=0;P.face=1`);let erro=null;
+function estados(b,nome){const {E,ev,step}=b;const pl=x=>E(`P.x=${x};P.y=139;P.vx=0;P.vy=0;P.inv=99;P.hp=P.maxHp;P.dead=false;P.crouch=false;P.h=21;P.sl=0;P.face=1`);let erro=null;
  try{pl(110);step(20);                                               // parado
   ev('keydown','KeyD');step(30);ev('keyup','KeyD');step(20);          // correr e parar
   ev('keydown','Space');step(4);ev('keyup','Space');step(70);         // pulo completo
@@ -61,7 +65,7 @@ ok('com tela auxiliar o contorno é usado',E('knCanvas()!==false'));
 const b=boot(true);await new Promise(r=>setTimeout(r,450));b.step(3);b.ev('keydown','Escape');b.ev('keyup','Escape');b.step(2);
 b.E('globalThis.REC=[];');const rec=()=>b.E('REC.push(Object.assign({},KN.cur,{fx:KN.fx,run:KN.run,vic:KN.vic}))');
 const stepR=n=>{for(let i=0;i<n;i++){b.step(1);rec();}};
-b.E('P.x=5200;P.y=146;P.inv=99;');stepR(20);b.ev('keydown','KeyD');stepR(45);b.ev('keyup','KeyD');stepR(25);
+b.E('P.x=5200;P.y=139;P.inv=99;');stepR(20);b.ev('keydown','KeyD');stepR(45);b.ev('keyup','KeyD');stepR(25);
 b.ev('keydown','KeyJ');stepR(3);b.ev('keyup','KeyJ');stepR(40);
 b.ev('keydown','Space');stepR(4);b.ev('keyup','Space');stepR(55);
 b.ev('keydown','KeyA');stepR(10);b.ev('keyup','KeyA');stepR(20);
@@ -80,7 +84,7 @@ ok('no pulo as pernas recolhem (pé levantado) e na queda a pose muda',R.some(r=
 
 // ---- 5. eventos: dano, vitória
 const c=boot(true);await new Promise(r=>setTimeout(r,450));c.step(3);c.ev('keydown','Escape');c.ev('keyup','Escape');c.step(2);
-c.E('P.x=110;P.y=146;P.inv=99;');c.step(30);c.E('P.hp-=1');c.step(4);
+c.E('P.x=110;P.y=139;P.inv=99;');c.step(30);c.E('P.hp-=1');c.step(4);
 ok('ao levar dano o personagem recua e fecha os olhos',c.E('KN.hurt>0&&KN.cur.eye<.7&&KN.cur.lean<0'));
 c.step(60);ok('depois do dano volta ao normal (olhos abertos)',c.E('KN.hurt===0&&KN.cur.eye>.6'));
 c.E('grompDone=true');c.step(40);ok('derrotar um chefe dispara a pose de vitória (espada para o alto)',c.E('KN.vic>0&&KN.cur.hfy<-3&&KN.cur.swF>.5'));

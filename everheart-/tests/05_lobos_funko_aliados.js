@@ -17,11 +17,11 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  ok('2 lobos: 60 e 40 HP (total 100)',E("WV.wolves.length===2&&WV.wolves[0].hp===60&&WV.wolves[1].hp===40"));
  ok('sem obstaculos na arena',E("!BEAMS.some(b=>b[0]>=WV.A.x1&&b[0]<WV.A.x2)&&(()=>{for(let c=Math.floor(WV.A.x1/T);c<Math.ceil(WV.A.x2/T);c++)for(let r=0;r<10;r++)if(map[r][c]===2)return false;return true})()"));
  // entrada
- E('P.x=WV.A.x1+10;P.y=146;P.hp=P.maxHp;P.inv=0');step(5);ok('lobos esperam ate o jogador entrar',E("WV.state==='waiting'"));
+ E('P.x=WV.A.x1+10;P.y=139;P.hp=P.maxHp;P.inv=0');step(5);ok('lobos esperam ate o jogador entrar',E("WV.state==='waiting'"));
  E('P.x=WV.A.x1+80');step(3);ok('intro: jogador travado',E("WV.state==='intro'&&WV.cine"));
  for(let i=0;i<130;i++)step(1);ok('luta comeca',E("WV.state==='fight'"));
  // ---- ataques isolados: em pe leva dano, no ar desvia
- const run=(seq,air,maxF=600)=>{E(`WV.seq=${seq};WV.phase='idle';WV.pt=0;P.hp=P.maxHp;P.inv=0;P.x=WV.A.x1+190;P.vx=0;P.y=146;P.crouch=false;P.h=14;WV.wolves.forEach(w=>{w.x=Math.min(w.x,WV.A.x2-60);})`);
+ const run=(seq,air,maxF=600)=>{E(`WV.seq=${seq};WV.phase='idle';WV.pt=0;P.hp=P.maxHp;P.inv=0;P.x=WV.A.x1+190;P.vx=0;P.y=139;P.crouch=false;P.h=21;WV.wolves.forEach(w=>{w.x=Math.min(w.x,WV.A.x2-60);})`);
   let hit=false,seenPhase=new Set(),minx=1e9,maxx=-1e9,over=false;
   for(let i=0;i<maxF;i++){if(air)E('P.y=95;P.vy=0');else E('P.inv=0');step(1);seenPhase.add(E('WV.phase'));
    E('WV.wolves.filter(w=>!w.dead).forEach(w=>{})');const xs=E('WV.wolves.map(w=>[w.x,w.w])');xs.forEach(([x,w])=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x+w)});
@@ -36,11 +36,11 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  r=run(2,true);ok('UIVO/ONDA e desviada pulando',!r.hit);
  ok('lobos ficaram dentro da arena',E("WV.wolves.every(w=>w.x>=WV.A.x1&&w.x+w.w<=WV.A.x2)")&&r.minx>=E('WV.A.x1')&&r.maxx<=E('WV.A.x2'));
  // crouch nao desvia da onda nem da mordida
- E("WV.seq=2;WV.phase='idle';WV.pt=0;P.hp=P.maxHp;P.inv=0;P.x=WV.A.x1+190;P.y=152;P.h=8;P.crouch=true");let hitC=false;ev('keydown','ShiftLeft');for(let i=0;i<300;i++){E('P.inv=0');step(1);if(E('P.hp')<E('P.maxHp'))hitC=true;}ev('keyup','ShiftLeft');step(5);
+ E("WV.seq=2;WV.phase='idle';WV.pt=0;P.hp=P.maxHp;P.inv=0;P.x=WV.A.x1+190;P.y=150;P.h=10;P.crouch=true");let hitC=false;ev('keydown','ShiftLeft');for(let i=0;i<300;i++){E('P.inv=0');step(1);if(E('P.hp')<E('P.maxHp'))hitC=true;}ev('keyup','ShiftLeft');step(5);
  ok('abaixar NAO desvia da onda (so pulando)',hitC);
  // ---- ritmo: sem sobreposicao, alterna lobos e ataques
- E("WV.seq=0;WV.turn=0;WV.phase='idle';WV.pt=0;P.x=WV.A.x1+190;P.y=146");let seq=[],last='',overlap=false,whos=[];
- for(let i=0;i<2400;i++){E('P.hp=P.maxHp;P.inv=1;P.y=146');step(1);const a=E("WV.phase==='idle'?'':WV.atk");if(a&&a!==last){seq.push(a);whos.push(E("WV.who?WV.who.id:'ambos'"));}last=a;
+ E("WV.seq=0;WV.turn=0;WV.phase='idle';WV.pt=0;P.x=WV.A.x1+190;P.y=139");let seq=[],last='',overlap=false,whos=[];
+ for(let i=0;i<2400;i++){E('P.hp=P.maxHp;P.inv=1;P.y=139');step(1);const a=E("WV.phase==='idle'?'':WV.atk");if(a&&a!==last){seq.push(a);whos.push(E("WV.who?WV.who.id:'ambos'"));}last=a;
   const st=E("WV.wolves.filter(w=>!w.dead&&['dash','howl','prep'].includes(w.state)).length");if(E("WV.atk!=='cross'&&WV.phase!=='idle'")&&st>1)overlap=true;}
  console.log('  sequencia:',seq.slice(0,9).join('>'),'| quem:',whos.slice(0,9).join(','));
  ok('ataques alternam bite>cross>howl',seq.slice(0,6).join()==='bite,cross,howl,bite,cross,howl');
@@ -53,7 +53,7 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  step(3);ok('lobo maior entrou em FURIA',E("WV.wolves.find(w=>w.id==='big').fury"));
  ok('barra do morto some, do vivo fica',true);
  ok('furia: mais veloz e pausa menor',E("WOLF_CFG.big.furySpeed>WOLF_CFG.big.speed&&WOLF_CFG.furyGap<WOLF_CFG.gap&&WOLF_CFG.furyPrepMult<1"));
- seq=[];last='';let t0=0;for(let i=0;i<2400;i++){E('P.hp=P.maxHp;P.inv=1;P.y=146');step(1);const a=E("WV.phase==='idle'?'':WV.atk");if(a&&a!==last)seq.push(a);last=a;}
+ seq=[];last='';let t0=0;for(let i=0;i<2400;i++){E('P.hp=P.maxHp;P.inv=1;P.y=139');step(1);const a=E("WV.phase==='idle'?'':WV.atk");if(a&&a!==last)seq.push(a);last=a;}
  console.log('  ataques em 40s: dois lobos =',nBoth,'| furia (1 lobo) =',seq.length);
  ok('furia ataca com mais frequencia',seq.length>nBoth);
  ok('furia usa os 3 mesmos ataques',new Set(seq).size===3);
@@ -62,7 +62,7 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  const c0=E('coins');for(let i=0;i<120;i++){E('P.inv=1;P.hp=P.maxHp');step(1);}
  ok('baú aparece',E("WV.state==='chest'&&wolvesDone"));ok('moedas nao inventadas (pendente = 0)',E('coins')===c0);
  ok('nenhum ataque depois da morte',E("shots.length===0"));
- E('P.x=WV.chestX-5;P.y=146');step(2);press('KeyC');
+ E('P.x=WV.chestX-5;P.y=139');step(2);press('KeyC');
  ok('C abre o bau -> pacote espera clique',E("packState==='waiting'&&curPack===PACKS.wolves&&curPack.cards.length===5"));
  step(30);ok('pacote nao abre sozinho',E("packState==='waiting'"));
  E('packNext()');ok('clique faz tremer',E("packState==='shaking'"));step(70);ok('pacote abre',E("packState==='opened'&&!cardUp"));
@@ -76,7 +76,7 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  console.log('  textos:',E('FUNKO_CFG.congrats'),'|',E('FUNKO_CFG.name'),'|',E('FUNKO_CFG.rarity'));
  // reinicio ao sair da arena e ao morrer (outro encontro limpo)
  // ---- aliados x inimigos
- E("P.x=areaForHorde(4).x1+120;P.y=146;P.hp=P.maxHp;P.inv=0;allyCanSummon=true;alliesSummoned=false;allies=[];");step(4);E('summonAllies()');
+ E("P.x=areaForHorde(4).x1+120;P.y=139;P.hp=P.maxHp;P.inv=0;allyCanSummon=true;alliesSummoned=false;allies=[];");step(4);E('summonAllies()');
  ok('3 aliados em campo',E('allies.length===3'));
  let atkShots=0,allyHurt=false,pHurt=false;for(let i=0;i<900;i++){E('P.inv=0');step(1);atkShots=Math.max(atkShots,E('allyShots.length'));if(E('allies.some(a=>a.hp<a.max)'))allyHurt=true;if(E('P.hp<P.maxHp'))pHurt=true;E('P.hp=P.maxHp');}
  ok('canhao/mago aliado disparam projeteis visiveis',atkShots>0);

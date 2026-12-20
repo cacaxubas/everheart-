@@ -25,3 +25,10 @@ Hitbox (10x14, 8 ao abaixar), física, velocidade, pulo, dano, alcance da espada
 - `KN_P`, `KN_SLASH`, `KN_AIRSLASH`: poses e quadros-chave.
 - `rate` em `knUpdate`: quanto maior, mais rápida a resposta (menor suavidade).
 - `knHair`: lista `T` dos cachos `[dx, dy, raio, atraso]`.
+
+## Revisão 2 (pedido do usuário)
+- **Hitbox 21 px**: `P.h` passou de 14 para 21 (largura continua 10). Pés continuam na linha 160 (`P.y` inicial/spawn/checkpoint 139).
+- **Agachar**: hitbox 10 px (antes 8) — o portão de madeira tem só 10 px de vão (de y 150 a 160), então 10 é o máximo que passa sem mexer no level. `canStand()` e o deslocamento (11 px) foram ajustados.
+- **Espada**: pixel art entregue pelo usuário (92x92 → reduzida para 28x27, 12 cores), girada pela pose; movimentos mantidos. No repouso fica sobre as costas (ângulo de desenho −0,95 rad suavizado por `swF`, só visual); rastro do golpe ajustado ao comprimento novo.
+- **Pele negra**: `skin #6f4630`, sombra `#4a2c1e`, luz `#8e5c3f`; olhos castanhos com esclera branca para aparecerem na pele escura.
+- Testes: 273 verificações (08 passou a checar pele, sprite da espada e hitbox 21/10).

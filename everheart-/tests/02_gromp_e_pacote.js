@@ -15,7 +15,7 @@ const press=(k,n=3)=>{down(k);step(n);up(k);step(1)};
 (async()=>{
  await new Promise(r=>setTimeout(r,450));step(3);down('Escape');up('Escape');step(2);
  // ---- minions
- E('P.x=areaForHorde(2).x1+100;P.y=146;P.inv=0;P.hp=P.maxHp');step(2);
+ E('P.x=areaForHorde(2).x1+100;P.y=139;P.inv=0;P.hp=P.maxHp');step(2);
  const w=E('hordeEnemies(2).find(e=>e.type===0)');
  E("{const w=hordeEnemies(2).find(e=>e.type===0);w.x=P.x+14;w.cd=0;w.st='idle';}");
  let seq=[];for(let i=0;i<120;i++){step(1);E('P.hp=P.maxHp;P.inv=0');const b=E("(()=>{const w=hordeEnemies(2).find(e=>e.type===0);return w.st==='wind'?w.beat:(w.st==='recover'?'R':'-')})()");if(seq[seq.length-1]!==b)seq.push(b);}
@@ -24,7 +24,7 @@ const press=(k,n=3)=>{down(k);step(n);up(k);step(1)};
  E('P.hp=P.maxHp;P.inv=0;hordeEnemies(2).forEach(e=>{e.st="idle";e.cd=99})');
  E("{const w=hordeEnemies(2).find(e=>e.type===0);w.x=P.x+3}");step(10);ok('encostar nao da dano',E('P.hp===P.maxHp'));
  // ---- gromp
- const GA=E('GA.x1');E('P.crouch=false;P.h=14;P.y=146;P.vx=0;P.hp=P.maxHp;P.inv=0');
+ const GA=E('GA.x1');E('P.crouch=false;P.h=21;P.y=139;P.vx=0;P.hp=P.maxHp;P.inv=0');
  E('P.x=GA.x1+30');step(3);ok('Gromp comeca escondido',E("G.state==='hidden'"));
  E('P.x=G.bx+10');step(2);press('KeyC');ok('C no arbusto inicia tremor',E("G.state==='shake'&&G.cine"));
  const px=E('P.x');down('KeyD');step(30);up('KeyD');ok('jogador travado na cutscene',E('P.x')===px);
@@ -40,18 +40,18 @@ const press=(k,n=3)=>{down(k);step(n);up(k);step(1)};
  E('G.hp=10;G.seen.clear()');E('P.x=G.x-16;P.face=1;P.cd=0;P.hit.clear()');down('KeyJ');step(2);up('KeyJ');step(1);
  ok('nao morre sem os 3 ataques (fica com 1)',E("G.hp===1&&G.state==='fight'"));
  // deixa lutar ate fazer os 3 ataques, jogador imortal e longe do alcance
- E('P.x=G.home-150');let seen=[];for(let i=0;i<1500&&E('G.seen.size')<3;i++){step(1);E('P.hp=P.maxHp;P.inv=1;P.y=146;P.x=G.home-150;G.hp=Math.max(G.hp,1)');const sn=E('[...G.seen].join()');if(seen[seen.length-1]!==sn)seen.push(sn)}
+ E('P.x=G.home-150');let seen=[];for(let i=0;i<1500&&E('G.seen.size')<3;i++){step(1);E('P.hp=P.maxHp;P.inv=1;P.y=139;P.x=G.home-150;G.hp=Math.max(G.hp,1)');const sn=E('[...G.seen].join()');if(seen[seen.length-1]!==sn)seen.push(sn)}
  console.log('ataques vistos:',seen.join(' | '));ok('3 ataques distintos executados',E('G.seen.size===3'));
  // tempos de reacao
  // ataque de lingua acerta em pe, nao no ar
- E("G.seen.add('tongue');G.phase='exec';G.atk='tongue';G.pt=.4;G.ex=0;G.done=false;P.inv=0;P.hp=P.maxHp;P.x=G.x-40;P.y=146;P.vy=0;G.face=-1");
+ E("G.seen.add('tongue');G.phase='exec';G.atk='tongue';G.pt=.4;G.ex=0;G.done=false;P.inv=0;P.hp=P.maxHp;P.x=G.x-40;P.y=139;P.vy=0;G.face=-1");
  E("P.x=G.x-40");step(3);ok('lingua acerta quem esta no chao',E('P.hp<P.maxHp'));
  E("G.phase='recover';G.pt=3;");step(2);
  E("G.phase='exec';G.atk='tongue';G.pt=.4;G.ex=0;G.done=false;P.inv=0;P.hp=P.maxHp;P.x=G.x-40;P.y=120;P.vy=-1");
  E("P.ground=false");step(3);ok('lingua erra quem pulou',E('P.hp===P.maxHp'));
  // cuspe acerta abaixado (so pulo desvia)
- E("G.phase='recover';G.pt=3");E("shots.length=0;P.inv=0;P.hp=P.maxHp;P.x=G.home-60;P.y=152;P.h=8;P.crouch=true;shots.push({x:P.x-8,y:156,vx:90,life:2,dmg:1,type:'spit'})");step(25);
- ok('cuspe acerta abaixado',E('P.hp<P.maxHp'));E('P.crouch=false;P.h=14;P.y=146');
+ E("G.phase='recover';G.pt=3");E("shots.length=0;P.inv=0;P.hp=P.maxHp;P.x=G.home-60;P.y=150;P.h=10;P.crouch=true;shots.push({x:P.x-8,y:156,vx:90,life:2,dmg:1,type:'spit'})");step(25);
+ ok('cuspe acerta abaixado',E('P.hp<P.maxHp'));E('P.crouch=false;P.h=21;P.y=139');
  // fuga
  E('P.inv=1;P.hp=P.maxHp;P.x=G.home-300');step(3);ok('fuga: volta pro arbusto com 100 HP',E("G.state==='hidden'&&G.hp===100&&G.seen.size===0"));
  // refaz luta e mata

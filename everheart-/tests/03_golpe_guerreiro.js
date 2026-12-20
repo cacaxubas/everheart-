@@ -11,7 +11,7 @@ const step=n=>{for(let i=0;i<n;i++){now+=16.7;const f=raf;raf=null;f(now)}};
 const E=s=>vm.runInContext(s,sb);const ok=(n,c)=>console.log((c?'OK  ':'FALHOU ')+n);
 (async()=>{
  await new Promise(r=>setTimeout(r,450));step(3);ev('keydown','Escape');ev('keyup','Escape');step(2);
- const setup=(crouch)=>{E(`P.hp=P.maxHp;P.inv=0;P.vx=0;P.x=areaForHorde(2).x1+100;P.crouch=${crouch};P.h=${crouch?8:14};P.y=${crouch?152:146};enemiesList.forEach(e=>{e.cd=99;e.st='idle'});
+ const setup=(crouch)=>{E(`P.hp=P.maxHp;P.inv=0;P.vx=0;P.x=areaForHorde(2).x1+100;P.crouch=${crouch};P.h=${crouch?10:21};P.y=${crouch?150:139};enemiesList.forEach(e=>{e.cd=99;e.st='idle'});
   {const w=hordeEnemies(2).find(e=>e.type===0);w.x=P.x+14;w.slot=0;w.st='wind';w.beat=2;w.bt=.01;}`);};
  setup(false);ev('keydown','KeyW');step(3);ev('keyup','KeyW');ok('golpe 3 acerta quem esta em pe (-0,5)',E('P.hp===P.maxHp-0.5'));
  ev('keydown','ShiftLeft');step(4);setup(true);step(3);ok('golpe erra quem esta abaixado',E('P.hp===P.maxHp'));ev('keyup','ShiftLeft');
