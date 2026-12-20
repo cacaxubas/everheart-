@@ -151,7 +151,7 @@ step(60);ok('durante a morte as paredes seguem fechadas',wallsClosed());
 step(60*5);ok('depois da animação (3,7 s): chefe é rocha de novo, paredes abrem, baú aparece',bs()==='dead'&&wallsOpen()&&['appearing','closed'].includes(E('COL.boss.chest.state')));
 ok('estado salvo marca o chefe como derrotado',E('COL.boss.getSaveState().defeated')===true);
 step(60);place(E('COL.boss.chest.x-4'));E('coins=0');press('KeyC');step(90);
-ok('C no baú abre uma única vez; recompensa PENDENTE não entrega moedas',E('coins')===0&&E("COL.boss.chest.state")!=='closed'&&E('toast').includes('Baú aberto'));
+ok('C no baú abre uma única vez; o baú não paga de novo (as 100 moedas são pagas na derrota)',E('coins')===0&&E("COL.boss.chest.state")!=='closed'&&E('toast').includes('Baú aberto'));
 E('P.hp=0;P.dead=true');step(2);press('Enter');ok('morrer depois da vitória não ressuscita o chefe',bs()==='dead'&&E('COL.boss.hp')===0&&wallsOpen());
 place(A.x2+20);step(150);ok('saída: andando para a direita o jogador chega ao caminho final e a câmera se solta da arena',E('currentArea().type')==='finalPath'&&E('cam')>A.x2-320+30);
 place(A.x1+60);hold('KeyA',100);ok('entrada continua livre depois da vitória (paredes abertas)',wallsOpen()&&E('P.x')<A.x1+16);

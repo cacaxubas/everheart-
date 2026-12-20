@@ -13,7 +13,7 @@ O chefe é o módulo `Boss03` entregue pronto (nome interno "Colosso Rúnico"), 
 2. **C** perto da rocha acorda o chefe (4,2 s; ataque do jogador bloqueado) e **duas paredes de pedra** fecham as pontas da arena. Não dá para fugir nem pulando.
 3. O chefe segue o jogador e repete: golpe 1 → golpe 2 → golpe 3 → fúria → vulnerável.
 4. Jogador morre: a rocha volta a dormir com 400 HP, as paredes abrem, o jogador renasce no início da arena.
-5. Chefe derrotado: as paredes abrem, o baú aparece (C abre uma vez). **Recompensa ainda não definida** (`COLOSSO_CFG.rewardCoins = 0`; o módulo não entrega nada fictício).
+5. Chefe derrotado: as paredes abrem, o baú aparece (C abre uma vez). **Recompensa: 100 moedas, pagas uma única vez na derrota** (`COLOSSO_CFG.rewardCoins = 100`, ver `docs/ECONOMIA.md`; o módulo não entrega nada fictício).
 
 A zona dos 3 golpes cobre também o espaço debaixo do chefe: ela começa na borda de trás do corpo (`zone.from = -2 × meia largura`, ajustado em `src/index.html`, sem editar `src/boss03/`). Alcance para fora, altura, tempos e dano seguem os valores aprovados. A fúria já é um raio a partir do centro.
 

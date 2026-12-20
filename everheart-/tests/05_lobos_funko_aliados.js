@@ -60,7 +60,7 @@ const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
  // ---- vitoria
  E("{const b=WV.wolves.find(w=>w.id==='big');b.hp=0;wolfDie(b)}");step(10);ok('os 2 mortos: combate encerra',E("WV.state==='dying'"));
  const c0=E('coins');for(let i=0;i<120;i++){E('P.inv=1;P.hp=P.maxHp');step(1);}
- ok('baú aparece',E("WV.state==='chest'&&wolvesDone"));ok('moedas nao inventadas (pendente = 0)',E('coins')===c0);
+ ok('baú aparece',E("WV.state==='chest'&&wolvesDone"));ok('Lobos pagam 100 moedas uma única vez',E('coins')===c0+100);
  ok('nenhum ataque depois da morte',E("shots.length===0"));
  E('P.x=WV.chestX-5;P.y=139');step(2);press('KeyC');
  ok('C abre o bau -> pacote espera clique',E("packState==='waiting'&&curPack===PACKS.wolves&&curPack.cards.length===5"));

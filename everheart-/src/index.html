@@ -213,13 +213,14 @@ function startDialogue(lines,onDone=null){dialogue={lines,index:0,onDone};dialog
 function advanceDialogue(){if(!dialogue)return;dialogue.index++;if(dialogue.index>=dialogue.lines.length){const cb=dialogue.onDone;dialogue=null;paused=!!shopOpen;if(cb)cb();}}
 function skipDialogue(){if(!dialogue)return;const cb=dialogue.onDone;dialogue=null;paused=!!shopOpen;if(cb)cb();}
 /* ---------------- PROGRESSION / AREAS ---------------- */
+/* ECONOMIA (fechada em 660): 'reward' = TOTAL pago UMA vez quando a horda inteira é derrotada (por qualquer golpe: jogador ou aliados). Hordas 360 + 3 minibosses x 100 = 660 = 630 (loja) + 30 (ULT). */
 const HORDES=[
- {types:[0,0,0],reward:10,label:'Horda 1'},
- {types:[0,0,0],reward:20,label:'Horda 2'},
- {types:[0,0,1],reward:30,label:'Horda 3'},
- {types:[1,1,2],reward:40,label:'Horda 4'},
- {types:[2,2,2],reward:50,label:'Horda 5'},
- {types:[1,1,1],reward:60,label:'Horda 6'}
+ {types:[0,0,0],reward:40,label:'Horda 1'},
+ {types:[0,0,0],reward:50,label:'Horda 2'},
+ {types:[0,0,1],reward:50,label:'Horda 3'},
+ {types:[1,1,2],reward:60,label:'Horda 4'},
+ {types:[2,2,2],reward:70,label:'Horda 5'},
+ {types:[1,1,1],reward:90,label:'Horda 6'}
 ];
 const HLEN=15*T,SHOPPATH=10*T,TRANS=10*T,FINALPATH=15*T;
 /* ================= LOBOS — segundo miniboss: TODOS os valores ficam aqui =================
@@ -232,7 +233,7 @@ const WOLF_CFG={
  introTime:1.8, startGap:1.2, gap:1.1, furyGap:.55,   // PROVISÓRIO: pausa antes do 1º ataque / entre ataques / na fúria
  furyPrepMult:.8, furyRecoverMult:.7,                 // PROVISÓRIO: na fúria preparo e recuperação ficam mais curtos
  swordDamage:10,           // PROVISÓRIO (mesmo valor do Gromp)
- rewardCoins:0,            // PENDENTE: recompensa em moedas ainda não definida
+ rewardCoins:100,          // recompensa única ao derrotar os Lobos (economia: 3 minibosses x 100)
  startBig:60, startSmall:20,                          // distância do lado direito da arena onde cada lobo começa
  big:{hp:60,w:34,h:20,speed:48,furySpeed:90,standoff:96,furyStandoff:56,dmg:{bite:1.5,cross:1.5,howl:1}},     // PROVISÓRIO (vida 60 proposta)
  small:{hp:40,w:26,h:15,speed:75,furySpeed:125,standoff:70,furyStandoff:44,dmg:{bite:1,cross:1,howl:1}},      // PROVISÓRIO (vida 40 proposta)
@@ -251,7 +252,7 @@ const COLOSSO_CFG={
  homeOffset:238,           // posição da rocha a partir da parede esquerda (mesma geometria do módulo: 246 - 8)
  introX:48,                // o aviso aparece quando o jogador entra 48 px na arena
  introToast:'Há algo adormecido na rocha... chegue perto e aperte C.',
- rewardCoins:0             // PENDENTE: recompensa do baú ainda não definida (o módulo não entrega nada até configurar)
+ rewardCoins:100           // recompensa única ao derrotar a Sentinela (economia: 3 minibosses x 100); paga no evento 'defeated'
 };
 const areas=[];let cursor=0;
 function addArea(type,horde=-1,length=HLEN){areas.push({type,horde,x1:cursor,x2:cursor+length});cursor+=length;}
@@ -294,6 +295,9 @@ function hordeEnemies(h){return enemiesList.filter(e=>e.horde===h);}
 function allHordeDead(h){const es=hordeEnemies(h);return es.length===3&&es.every(e=>e.dead);}
 let currentHorde=0,unlockedHorde=0,coins=0,kills=0,shopUnlocked=false,shopPermanentlyClosed=false,completedHordes=new Set();
 const enemiesList=[];
+/* Único ponto de pagamento de moedas de combate: cada chave (horda/miniboss) paga uma só vez, mesmo que o evento se repita (reiniciar arena, morrer, atualizar estado). */
+const paidRewards=new Set();
+function payReward(key,n,fx,fy){if(paidRewards.has(key)||!(n>0))return false;paidRewards.add(key);coins+=n;floatTexts.push({x:fx,y:fy,t:0,text:`+${n}`});return true;}
 const TYPES=[
  {name:'Guerreiro',w:10,h:12,hp:15,speed:32,damage:.5,color:'#c0392b',coin:0,beat:.22,rec:.7,gap:.5},
  {name:'Mago',w:10,h:12,hp:10,speed:18,damage:1,color:'#7d4bd1',coin:0,beat:.3,rec:.8,gap:1.2},
@@ -302,7 +306,7 @@ const TYPES=[
 for(let h=0;h<6;h++){const a=areaForHorde(h),types=HORDES[h].types;for(let i=0;i<3;i++){const x=a.x1+T*(4+i*3);const ty=TYPES[types[i]];enemiesList.push({id:`h${h}e${i}`,horde:h,x,home:x,y:160-ty.h,w:ty.w,h:ty.h,type:types[i],hp:ty.hp,max:ty.hp,dir:-1,cd:1.2+i*.5,dead:false,die:0,flash:0,stun:0,kb:0,active:h===0,patrolMin:a.x1+3*T+2,patrolMax:a.x2-24,slot:i,ret:false});}}
 function spawnHorde(h){currentHorde=h;for(const e of hordeEnemies(h))e.active=true;unlockedHorde=Math.max(unlockedHorde,h);sayToast(`${HORDES[h].label} começou!`,2.5);}
 function nearestEnemy(x,filter=()=>true){let best=null,bd=Infinity;for(const e of enemiesList){if(e.dead||!e.active||!filter(e))continue;const d=Math.abs((e.x+e.w/2)-x);if(d<bd){bd=d;best=e;}}return best;}
-function enemyDrop(e){e.dead=true;e.die=.35;kills++;floatTexts.push({x:e.x,y:e.y,t:0,text:`+${HORDES[e.horde].reward}`});if(!e.lastHitByAlly){coins+=HORDES[e.horde].reward;if(items.autocura)P.hp=Math.min(P.maxHp,P.hp+.5);}snd(850,.1);puff(e.x+e.w/2,e.y,8,'#f2c230');if(allHordeDead(e.horde)){completedHordes.add(e.horde);sayToast(`${HORDES[e.horde].label} derrotada!`,2.5);}}
+function enemyDrop(e){e.dead=true;e.die=.35;kills++;if(!e.lastHitByAlly&&items.autocura)P.hp=Math.min(P.maxHp,P.hp+.5);snd(850,.1);puff(e.x+e.w/2,e.y,8,'#f2c230');if(allHordeDead(e.horde)){completedHordes.add(e.horde);payReward('horda'+e.horde,HORDES[e.horde].reward,e.x,e.y);sayToast(`${HORDES[e.horde].label} derrotada! +${HORDES[e.horde].reward} moedas`,2.5);}}
 /* ---------------- ITENS / LOJA ---------------- */
 const SHOP_ITEMS=[
  {id:'area',name:'Espada de Dano em Área',price:30,desc:'Um golpe pode atingir até 2 inimigos.'},
@@ -310,7 +314,7 @@ const SHOP_ITEMS=[
  {id:'peitoral',name:'Peitoral de Proteção',price:90,desc:'+2 corações máximos e -25% dano de canhões.'},
  {id:'adaga',name:'Adaga da Maldade',price:120,desc:'Aumenta a velocidade dos golpes.'},
  {id:'bota',name:'Bota Babadeira',price:150,desc:'Aumenta a velocidade de movimento.'},
- {id:'pocao',name:'Poção do Matador de Monstros',price:150,desc:'+25% dano e resistência contra o chefe final.'}
+ {id:'pocao',name:'Poção do Matador de Monstros',price:180,desc:'+25% dano e resistência contra o chefe final.'}
 ];
 const items={area:false,autocura:false,peitoral:false,adaga:false,bota:false,pocao:false};
 let shopHorde=-1,shopAreaActive=false;
@@ -325,6 +329,7 @@ function updateShopProgress(){const a=currentArea();if(a.type==='shopPath'){cons
    Todos os parâmetros do Gromp ficam aqui. "PROVISÓRIO" = valor que ainda não foi definido por você. */
 const GROMP_CFG={
  hp:100, swordDamage:10,                       // definidos
+ rewardCoins:100,                              // recompensa única ao derrotar o Gromp (economia: 3 minibosses x 100)
  playerCdMult:1.6,                             // PROVISÓRIO: espada do jogador mais lenta durante a luta (multiplica o intervalo entre golpes)
  fleeDistance:230,                             // PROVISÓRIO: distância (px) do ponto inicial que conta como fuga
  interactRange:60,                             // distância para aparecer o ! e usar C no arbusto
@@ -390,7 +395,7 @@ function updateGromp(dt){
  else if(s==='zoom'){if(G.t>=.9){G.state='zoomout';G.t=0;}}
  else if(s==='zoomout'){if(G.t>=.5){G.state='fight';G.cine=false;G.fighting=true;G.phase='idle';G.pt=GROMP_CFG.startDelay;}}
  else if(s==='fight')fightStep(dt);
- else if(s==='dying'){G.pt+=dt;if(G.pt>=1.4){G.state='chest';grompDone=true;startDialogue(VICTORY_LINES);}}
+ else if(s==='dying'){G.pt+=dt;if(G.pt>=1.4){G.state='chest';grompDone=true;payReward('gromp',GROMP_CFG.rewardCoins,G.x,G.y-6);startDialogue(VICTORY_LINES);}}
 }
 function drawGromp(){
  const C=GROMP_CFG,st=G.state,bx=G.bx-cam+(st==='shake'?Math.sin(G.t*60)*2:0);
@@ -493,7 +498,7 @@ function updateWolves(dt){const A=WV.A,c=WOLF_CFG;if(!A)return;
   wolvesAtkStep(dt);
   for(let i=shots.length-1;i>=0;i--){const q=shots[i];if(q.type==='wave'&&(q.x<A.x1||q.x>A.x2))q.life=0;}
  }
- else if(st==='dying'){if(WV.t>=1.4){WV.state='chest';WV.chestX=(A.x1+A.x2)/2;wolvesDone=true;coins+=c.rewardCoins;for(let i=0;i<12;i++)parts.push({x:WV.chestX+(Math.random()-.5)*30,y:150,vx:(Math.random()-.5)*50,vy:-30-Math.random()*40,t:0,life:.8,s:3,c:'#e5b94f'});sayToast('A passagem foi liberada!',3);snd(900,.3);}}
+ else if(st==='dying'){if(WV.t>=1.4){WV.state='chest';WV.chestX=(A.x1+A.x2)/2;wolvesDone=true;payReward('lobos',c.rewardCoins,WV.chestX,140);for(let i=0;i<12;i++)parts.push({x:WV.chestX+(Math.random()-.5)*30,y:150,vx:(Math.random()-.5)*50,vy:-30-Math.random()*40,t:0,life:.8,s:3,c:'#e5b94f'});sayToast('A passagem foi liberada!',3);snd(900,.3);}}
 }
 /* ---- desenho: lobos ---- */
 function drawWolf(w){
@@ -722,8 +727,8 @@ if(COL.A&&typeof Boss03!=='undefined'&&Boss03.Colosso){
   damageHearts:n=>colosHurt(n),
   instantKill:()=>colosKill(),
   setCombatLocked:v=>{COL.locked=v;},
-  onReward:()=>{const n=COLOSSO_CFG.rewardCoins;if(n>0){coins+=n;floatTexts.push({x:COL.boss.chest.x,y:140,t:0,text:`+${n}`});sayToast(`Baú aberto! +${n} moedas`,3);}else sayToast('Baú aberto! (a recompensa ainda não foi definida)',3.5);},
-  onEvent:n=>{if(n==='defeated')sayToast(`${COLOSSO_CFG.name} derrotada!`,3);}
+  onReward:()=>{sayToast('Baú aberto!',3);},   /* a moeda da Sentinela é paga na derrota (onEvent 'defeated'), uma única vez; o baú não paga de novo */
+  onEvent:n=>{if(n==='defeated'){payReward('sentinela',COLOSSO_CFG.rewardCoins,COL.boss.x,130);sayToast(`${COLOSSO_CFG.name} derrotada! +${COLOSSO_CFG.rewardCoins} moedas`,3);}}
  }});
  /* Zona dos 3 golpes cobre também o espaço DEBAIXO do chefe: ela passa a começar na borda de trás do corpo (antes começava na borda da frente e quem ficava dentro da silhueta escapava).
     O alcance para fora (campo 'to'), a altura, os tempos e o dano ficam exatamente como aprovados. A fúria já é um raio a partir do centro e já cobre o corpo. */
