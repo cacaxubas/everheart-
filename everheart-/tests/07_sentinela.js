@@ -59,7 +59,7 @@ console.log('arena:',A.x1,'a',A.x2,'|',E('COL.A.x2-COL.A.x1'),'px | tipos:',E("a
 
 // ---- 3. mundo e arena
 ok('módulo carregado e chefe criado (COL.ok)',E('COL.ok===true&&COL.boss instanceof Boss03.Colosso'));
-ok('arena do Sentinela: depois dos Lobos, depois da loja da horda 5, antes do caminho final',E("(()=>{const t=areas.map(a=>a.type),i=t.indexOf('colosso');return i>t.indexOf('wolves')&&t.filter(x=>x==='colosso').length===1&&t[i-1]==='shop'&&areas[i-1].horde===5&&t[i+1]==='finalPath'&&t[t.length-1]==='door'})()"));
+ok('arena do Sentinela: depois dos Lobos, depois da loja da horda 5, antes do caminho final',E("(()=>{const t=areas.map(a=>a.type),i=t.indexOf('colosso');return i>t.indexOf('wolves')&&t.filter(x=>x==='colosso').length===1&&t[i-1]==='shop'&&areas[i-1].horde===5&&t[i+1]==='shop'&&areas[i+1].horde===-2&&t[i+2]==='finalPath'&&t[t.length-2]==='door'&&t[t.length-1]==='dragon'})()"));
 ok('arena de 21 blocos (336 px) e cabe no mapa',E('COL.A.x2-COL.A.x1===COLOSSO_CFG.arenaTiles*T&&COLOSSO_CFG.arenaTiles*T===336&&areas[areas.length-1].x2<=COLS*T'));
 ok('arenas do Gromp e dos Lobos nas mesmas posições de antes',E("(()=>{const G1=areas.find(a=>a.type==='gromp'),W1=areas.find(a=>a.type==='wolves');return G1.x1===1600&&G1.x2===1888&&W1.x1===3168&&W1.x2===3552&&WV.A===W1})()"));
 ok('contrato da arena cumprido (validateArena) e chão = chão do jogo (160)',E('Boss03.validateArena(COL.boss.arena)===true&&COL.boss.arena.groundY===160&&COL.boss.arena.groundY===P.y+P.h'));
@@ -153,7 +153,7 @@ ok('estado salvo marca o chefe como derrotado',E('COL.boss.getSaveState().defeat
 step(60);place(E('COL.boss.chest.x-4'));E('coins=0');press('KeyC');step(90);
 ok('C no baú abre uma única vez; o baú não paga de novo (as 100 moedas são pagas na derrota)',E('coins')===0&&E("COL.boss.chest.state")!=='closed'&&E('toast').includes('Baú aberto'));
 E('P.hp=0;P.dead=true');step(2);press('Enter');ok('morrer depois da vitória não ressuscita o chefe',bs()==='dead'&&E('COL.boss.hp')===0&&wallsOpen());
-place(A.x2+20);step(150);ok('saída: andando para a direita o jogador chega ao caminho final e a câmera se solta da arena',E('currentArea().type')==='finalPath'&&E('cam')>A.x2-320+30);
+place(A.x2+20);step(2);E('skipDialogue()');step(150);ok('saída: andando para a direita o jogador chega à loja final (diálogo da Cacau) e a câmera se solta da arena',E('currentArea().type')==='shop'&&E('areaAt(P.x).horde')===-2&&E('cam')>A.x2-320+30);
 place(A.x1+60);hold('KeyA',100);ok('entrada continua livre depois da vitória (paredes abertas)',wallsOpen()&&E('P.x')<A.x1+16);
 
 // ---- 13. cenário da floresta: some na arena, continua dos dois lados, antes da arena fica idêntico
@@ -162,7 +162,7 @@ const frameAt=camX=>{calls.length=0;E(`cam=${camX};paused=true`);E('drawEnvironm
 let s=frameAt(A.x1-300);ok('antes da arena: camadas a 1,0 usam sx = cam (desenho idêntico ao de antes)',s.filter(x=>['03_floresta_intermediaria.png','04_proximo_moldura.png'].includes(x.file)).every(x=>x.sx===A.x1-300&&x.dx===0&&x.sw===320));
 s=frameAt(A.x1+8);ok('dentro da arena não há franja de grama nem luz da floresta',s.filter(x=>x.file==='05_terreno.png'||x.file==='06_luz_particulas.png').length===0);
 s=frameAt(A.x1-100);ok('na borda da arena a franja/luz só aparecem do lado de fora (100 px)',s.filter(x=>x.file==='05_terreno.png').every(x=>x.dx===0&&x.dw===100));
-s=frameAt(A.x2+50);ok('depois da arena a floresta continua de onde parou: sx = cam − 336',s.filter(x=>['03_floresta_intermediaria.png','04_proximo_moldura.png','05_terreno.png','06_luz_particulas.png'].includes(x.file)).every(x=>x.sx===A.x2+50-336));
+s=frameAt(A.x2+50+128);ok('depois da arena a floresta continua de onde parou: sx = cam − 336',s.filter(x=>['03_floresta_intermediaria.png','04_proximo_moldura.png','05_terreno.png','06_luz_particulas.png'].includes(x.file)).every(x=>x.sx===A.x2+50+128-336));
 s=frameAt(A.x2-100).filter(x=>x.file==='03_floresta_intermediaria.png');ok('janela cruzando a saída da arena: 2 recortes, o 2º já com a arte deslocada em 336',s.length===2&&s[0].sx===A.x2-100&&s[0].dx===0&&s[0].dw===100&&s[1].dx===100&&s[1].dw===220&&s[1].sx===A.x2-100-336+100);
 s=frameAt(A.x2-100);ok('céu e fundo distante (paralaxe) não sofrem o desconto',s.filter(x=>x.file==='01_ceu.png'||x.file==='02_fundo_distante.png').length===2&&s.find(x=>x.file==='01_ceu.png').sx===Math.round((A.x2-100)*.05));
 ok('o fim do mundo ainda tem arte: câmera máxima lê coluna ≤ 5456',(()=>{s=frameAt(E('COLS*T-W'));return s.every(x=>x.sx+x.sw<=5456);})());

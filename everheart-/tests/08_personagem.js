@@ -26,7 +26,7 @@ const hold=(k,n)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
 ok('hitbox do jogador agora é 10x21 (altura do desenho)',E('P.w===10&&P.h===21'));
 place(110);step(30);ok('parado no chão: pés na linha do chão (y+h = 160)',E('P.ground&&P.y+P.h===160'));
 ev('keydown','Space');step(3);ok('pulo continua com a mesma força (vy inicial perto de -255)',E('P.vy<-190&&P.vy>-256'));ev('keyup','Space');
-step(80);place(5200);step(5);ev('keydown','KeyD');step(60);ok('velocidade máxima de corrida continua 95 px/s',E('Math.abs(P.vx)<=95.01&&Math.abs(P.vx)>90'));ev('keyup','KeyD');step(20);
+step(80);place(5350);step(5);ev('keydown','KeyD');step(60);ok('velocidade máxima de corrida continua 95 px/s',E('Math.abs(P.vx)<=95.01&&Math.abs(P.vx)>90'));ev('keyup','KeyD');step(20);
 step(40);place(110);step(5);ev('keydown','ShiftLeft');step(6);ok('abaixar reduz a hitbox para 10 de altura (cabe sob o portão de 10 px)',E('P.crouch&&P.h===10'));ev('keyup','ShiftLeft');step(10);
 ok('desenho não altera o estado do jogador (x, y, hp)',(()=>{place(110);step(10);const a=E('[P.x,P.y,P.hp,P.vx,P.vy]').join();E('drawPlayer();drawPlayer()');return E('[P.x,P.y,P.hp,P.vx,P.vy]').join()===a;})());
 
@@ -67,7 +67,7 @@ ok('com tela auxiliar o contorno é usado',E('knCanvas()!==false'));
 const b=boot(true);await new Promise(r=>setTimeout(r,450));b.step(3);b.ev('keydown','Escape');b.ev('keyup','Escape');b.step(2);
 b.E('globalThis.REC=[];');const rec=()=>b.E('REC.push(Object.assign({},KN.cur,{fx:KN.fx,run:KN.run,vic:KN.vic}))');
 const stepR=n=>{for(let i=0;i<n;i++){b.step(1);rec();}};
-b.E('P.x=5200;P.y=139;P.inv=99;');stepR(20);b.ev('keydown','KeyD');stepR(45);b.ev('keyup','KeyD');stepR(25);
+b.E('P.x=5350;P.y=139;P.inv=99;');stepR(20);b.ev('keydown','KeyD');stepR(45);b.ev('keyup','KeyD');stepR(25);
 b.ev('keydown','KeyJ');stepR(3);b.ev('keyup','KeyJ');stepR(40);
 b.ev('keydown','Space');stepR(4);b.ev('keyup','Space');stepR(55);
 b.ev('keydown','KeyA');stepR(10);b.ev('keyup','KeyA');stepR(20);
