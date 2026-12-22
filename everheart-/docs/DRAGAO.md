@@ -17,3 +17,4 @@ Sentinela → **loja final** (8 blocos, tecla P, 6 itens + ULT; Cacau comenta as
 - A economia só fecha 660 depois da Sentinela, que fica depois da última loja de horda: por isso existe a loja final (sem ela não dá para comprar a Poção e a ULT).
 
 Teste: `tests/12_dragao.js`. Backup: `archive/versoes-anteriores/11_antes_do_dragao.html`.
+- Arquivo único (sem pastas): `node tools/build_arquivo_unico.js saida.html` embute a Sentinela (src/boss03) e o cenário; com `--dragao` gera uma versão de TESTE que começa na loja final com 660 moedas.
