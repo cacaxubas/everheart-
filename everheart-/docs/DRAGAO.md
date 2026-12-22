@@ -1,20 +1,29 @@
-# Chefe final — Dragão do Everheart
+# Dragão do Everheart — chefe final (reconstruído)
 
-Arte: dragão e caverna das referências enviadas (`assets/images/dragao/`: `dragao.png` 100x124 e `caverna_arena.png` 384x180 já no tamanho do jogo, ambos embutidos em base64 no `index.html`; as referências originais ficam na mesma pasta). A arte é uma pose única: as animações (espera, preparo, golpe, carga, chama, recuperação, paralisia, dano, derrota) são feitas por movimento, inclinação, tintas e efeitos. Se vierem poses separadas, basta trocar `drawDragon`/`drPose`.
-
-## Valores (`DRAGON_CFG`)
-- Vida 1000, espada 50 por golpe (Poção: +25% = 62,5 e -25% de dano recebido do chefe), ULT 60.
-- Golpes: 2, 2 e um 3º pesado (**provisório**: 3 corações, preparo de 1,4 s, alcance maior). Aviso: zona vermelha no chão + inclinação do dragão antes de cada golpe.
-- Depois dos 3 golpes: preparação visível (1,6 s) → carga da chama roxa (1,8 s) → chama persegue por 5 s (até 8 corações: pancadas de 2) → dragão parado 3 s → recomeça.
-- Fase 2 aos 250 HP (25%): carga 0,7 s, chama maior/mais rápida/mais intensa, tom avermelhado. A vida não aumenta.
-- ULT (tecla R, 1 vez, 30 moedas): paralisa 5 s (corta qualquer ataque), energia sombria no chão, +60 de dano no fim. Se o jogador morrer, a luta reinicia (1000 HP) e a ULT volta a ficar disponível.
+Valores em `DRAGON_CFG` (src/index.html). Módulo: bloco `DR` antes de `DESENHO`. Testes: `tests/12_dragao.js` (81 verificações).
 
 ## Fluxo
-Sentinela → **loja final** (8 blocos, tecla P, 6 itens + ULT; Cacau comenta as moedas) → caminho final vazio de 15 blocos → porta (C; exige os 6 itens) → diálogo → jogador entra sozinho, dragão ruge e demonstra a chama (sem dano) → controles liberados, paredes fecham, tropas somem → luta. Vitória reconhecida uma vez; paredes abrem.
+Loja final (P, ULT = 30) → caminho de 15 blocos → porta (C, exige os 6 itens) → diálogo da Cacau → jogador entra → rugido → demonstração da chama (sem dano) → luta. Minions e aliados não participam.
 
-## Conflitos resolvidos com você
-- 1000 HP/espada 50 (escolhido) em vez de 200/10; a fase 2 é 250 HP.
-- A economia só fecha 660 depois da Sentinela, que fica depois da última loja de horda: por isso existe a loja final (sem ela não dá para comprar a Poção e a ULT).
+## Atributos
+1000 HP · espada 50 (Poção ×1,25) · ULT 60 + 5 s de paralisia · fase 2 em ≤ 250 HP (sem curar).
 
-Teste: `tests/12_dragao.js`. Backup: `archive/versoes-anteriores/11_antes_do_dragao.html`.
-- Arquivo único (sem pastas): `node tools/build_arquivo_unico.js saida.html` embute a Sentinela (src/boss03) e o cenário; com `--dragao` gera uma versão de TESTE que começa na loja final com 660 moedas.
+## Máquina de estados (temporizadores, sem sorteio por frame)
+`IDLE → PREPARING → MELEE_ATTACK → RECOVERY` ×3 (golpes de 2, 2 e 3* corações) `→ SPECIAL_CHARGE → SPECIAL_ATTACK (5 s) → RECOVERY (3 s) → IDLE`.
+Estados extras: SLEEP/OPENING/WALKIN/ROAR (introdução), ENRAGE (transição da fase 2), STUNNED (ULT), DEATH/DEAD.
+- Dano só no instante do golpe (um teste por golpe); preparação e recuperação não causam dano; não existe dano por contato.
+- IDLE: o dragão anda até o jogador (limites da arena), vira de frente; se o jogador foge > 3,5 s, parte para a chama.
+- Chama: persegue a posição ATUAL do jogador por 5 s, respeita `P.inv`, teto de 8 corações.
+- Fase 2: ENRAGE (rugido), carga da chama 0,7 s (antes 1,8 s), chama maior/mais veloz, preparo/recuperação 25% mais curtos.
+
+## Espada — por que antes caía em ~4 s
+Não era dano repetido: cada golpe já aplicava 1 teste de 50. O problema era o dragão ser acertável em TODOS os estados (20 golpes ≈ 5 s). Agora **só RECOVERY e STUNNED aceitam dano**; nos outros o golpe é "BLOQUEADO" (sem dano, 1 vez por golpe). Há indicador "VULNERÁVEL — ATAQUE!" e seta. Segurar a espada encostada = 1 golpe.
+
+## ULT
+R (uma vez): cancela golpe/carga/chama, corpo congelado 5 s, +60 no fim, depois IDLE (ou ENRAGE se cruzou 250). Ignorada durante ENRAGE.
+
+## Animação
+`tools/dragao_rig.py` gera `assets/images/dragao/dragao_sheet.png` (67 quadros, 13 clipes) e `dragao_clips.json` a partir de UMA arte de referência (`dragao_alta.png`), deformando asas/cabeça/cauda/corpo. Cada estado tem seu clipe; no jogo somam-se avanço/recuo do corpo, brilho, tremor, efeitos.
+**Recurso ideal que falta:** quadros desenhados à mão (pelo menos ataque, chama e morte). Os atuais são deformações procedurais de uma imagem estática.
+
+\* O dano do 3º golpe (3 corações) é PROVISÓRIO — aguardando definição.

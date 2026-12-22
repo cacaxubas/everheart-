@@ -1,0 +1,1 @@
+{"fw": 100, "fh": 124, "cols": 10, "clips": {"idle": [0, 8], "advance": [8, 6], "prep": [14, 5], "prep_heavy": [19, 6], "strike": [25, 3], "strike_heavy": [28, 3], "charge": [31, 6], "special": [37, 4], "recover": [41, 4], "tired": [45, 6], "hurt": [51, 2], "roar": [53, 6], "death": [59, 8]}}
