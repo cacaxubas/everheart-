@@ -586,19 +586,28 @@ const PACKS={gromp:{cards:PACK_CARDS,unlock:true,onDone:()=>startDialogue(['Pron
              wolves:{cards:WOLF_CARDS,unlock:false,onDone:()=>startFunko()}};
 let curPack=PACKS.gromp;
 const FUNKO_IMGS=Object.create(null);
+
 if(typeof Image!=='undefined'){
  for(const f of FUNKOS){
   if(!f.imgSrc)continue;
+
   const im=new Image();
+  im.onload=()=>{
+   console.log('Funko carregado:',f.id,im.naturalWidth);
+  };
+  im.onerror=()=>{
+   console.error('Erro ao carregar Funko:',f.id,im.src);
+  };
   im.src=f.imgSrc;
   FUNKO_IMGS[f.id]=im;
  }
 }
+
 const FUNKO_IMG=FUNKO_IMGS[FUNKO_DEFAULT]||null;
 
 function funkoImgReady(id){
  const im=FUNKO_IMGS[id];
- return !!(im&&im.complete&&im.naturalWidth);
+ return !!(im&&im.complete&&im.naturalWidth>0);
 }
 
 function drawFunkoImg(ctx,im,x,y,w,h){
