@@ -85,6 +85,9 @@ CLIPS['recover']=ease(4,dict(wl=10,wr=-10,h=-16,hx=-40,hy=14,t=-7),dict(wl=2,wr=
 CLIPS['tired']=loop(6,lambda p:dict(wl=12+2*S(p*TAU),wr=-12-2*S(p*TAU),h=-12,hx=-12,hy=26,t=-6,br=.9*S(p*TAU)))
 CLIPS['hurt']=ease(2,IDLE,dict(wl=-9,wr=9,h=11,hx=26,hy=-8,t=5,br=-1))
 CLIPS['roar']=loop(6,lambda p:dict(wl=-20+4*S(p*TAU*2),wr=20-4*S(p*TAU*2+.5),h=16+3*S(p*TAU*3),hx=10,hy=-34,t=8,br=1.8))
+SLP=dict(wl=32,wr=-32,h=-30,hx=-26,hy=54,t=-12)
+CLIPS['sleep']=loop(4,lambda p:dict(SLP,br=1.1*S(p*TAU)))      # adormecido: asas recolhidas, cabeça baixa, respiração lenta
+CLIPS['wake']=ease(5,SLP,dict(wl=-20,wr=20,h=16,hx=10,hy=-34,t=8,br=1.8))   # desperta: levanta o corpo, abre as asas e ergue a cabeça
 CLIPS['death']=ease(8,dict(wl=-5,wr=5),dict(wl=34,wr=-34,h=-30,hx=-26,hy=54,t=-12,br=-1.2))
 order=list(CLIPS);frames=[];index={}
 for name in order:

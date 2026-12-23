@@ -81,5 +81,5 @@ const cut=BASE_AREAS.findIndex(a=>a[0]==='finalPath');
 ok('mundo: as 24 áreas anteriores à arena do Sentinela estão idênticas (posições e tamanhos)',JSON.stringify(NOW_AREAS.slice(0,cut))===JSON.stringify(BASE_AREAS.slice(0,cut)));
 ok('mundo: arena do Sentinela de 336 px logo depois da loja da horda 5',JSON.stringify(NOW_AREAS[cut])===JSON.stringify(['colosso',-1,4832,5168]));
 {const rest=NOW_AREAS.slice(cut+1),ce=NOW_AREAS[cut][3],last=BASE_AREAS[BASE_AREAS.length-1][3]+336+128;
- ok('mundo: depois da Sentinela vêm a loja final (8 blocos), o caminho final e a porta (deslocados 336+128 px) e a arena do Dragão (24 blocos)',JSON.stringify(rest)===JSON.stringify([['shop',-2,ce,ce+128],...BASE_AREAS.slice(cut).map(a=>[a[0],a[1],a[2]+464,a[3]+464]),['dragon',-1,last,last+384]]));}
-ok('mundo: COLS 340→393 e WORLD_END 5456→6304 (+336 Sentinela, +128 loja final, +384 Dragão)',E('COLS')===393&&E('WORLD_END')===6304);
+ ok('mundo: depois da Sentinela vêm a loja final (8 blocos), o caminho final e a porta (deslocados 336+128 px) e a arena do Dragão (20 blocos, uma tela)',JSON.stringify(rest)===JSON.stringify([['shop',-2,ce,ce+128],...BASE_AREAS.slice(cut).map(a=>[a[0],a[1],a[2]+464,a[3]+464]),['dragon',-1,last,last+320]]));}
+ok('mundo: COLS 340→389 e WORLD_END 5456→6240 (+336 Sentinela, +128 loja final, +320 Dragão)',E('COLS')===389&&E('WORLD_END')===6240);
