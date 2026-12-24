@@ -104,6 +104,30 @@ b{color:var(--fg)}
 #ov .note2{position:absolute;left:0;right:0;top:248px;text-align:center;font:15px "Pixelify Sans",monospace;color:#8a74c0}
 
 #ov .it:focus-visible{border-color:#6e3a55;background:rgba(110,58,85,.28)}
+
+/* Loja simples — primeira versão funcional */
+#ov .store-cart{position:absolute;right:28px;top:18px;width:74px;height:58px;border:2px solid #f5c7ec;background:rgba(43,21,70,.92);color:#fff;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 3px 0 #160d27}
+#ov .store-cart span{font-size:27px;line-height:30px}#ov .store-cart small{font:bold 12px "Pixelify Sans",monospace;color:#ffd5f0}
+#ov .store-cart:hover{background:#633b86;transform:translateY(-1px)}
+#ov #sc-store .dim{background:rgba(20,8,36,.68)}
+#ov .store-panel .ttl{left:25px;top:13px;font: bold 25px "Pixelify Sans",monospace;color:#fff}
+#ov .store-balance{position:absolute;right:140px;top:19px;color:#ff83c2;font:bold 19px "Pixelify Sans",monospace}
+#ov .store-tabs{position:absolute;left:24px;top:57px;display:flex;gap:9px}
+#ov .store-tabs .tab{position:relative;left:auto;top:auto;width:145px;height:27px;font-size:17px}
+#ov .store-products{position:absolute;left:24px;right:24px;top:103px;height:135px;display:flex;gap:14px;justify-content:center}
+#ov .store-card{width:166px;height:126px;background:#351c55;border:2px solid #8c63b5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:6px;box-sizing:border-box}
+#ov .store-card .art{font-size:31px;line-height:35px}#ov .store-card b{font-size:17px;color:#fff}#ov .store-card small{font-size:13px;color:#d9c4ef}
+#ov .store-card button,#ov .store-confirm-box button,#ov .store-result-box button{border:1px solid #e7a8d2;background:#633b86;color:#fff;padding:5px 13px;font: bold 15px "Pixelify Sans",monospace;cursor:pointer}
+#ov .store-card button:disabled{opacity:.45;cursor:not-allowed}
+#ov .store-note{position:absolute;left:25px;right:25px;bottom:13px;text-align:center;font:14px "Pixelify Sans",monospace;color:#d6c2e9}
+#ov .store-confirm,#ov .store-result{position:absolute;inset:0;background:rgba(12,5,24,.78);z-index:8;display:grid;place-items:center}
+#ov .store-confirm[hidden],#ov .store-result[hidden]{display:none}
+#ov .store-confirm-box,#ov .store-result-box{width:330px;padding:20px;background:#321747;border:3px solid #e69bc9;text-align:center;box-shadow:0 5px 0 #140b20}
+#ov .store-confirm-box b,#ov .store-result-box b{font-size:21px;color:#ffd5ed}
+#ov .store-confirm-box p,#ov .store-result-box p{font-size:16px;line-height:1.35;color:#fff}
+#ov .store-confirm-box button,#ov .store-result-box button{margin:5px}
+#ov .store-empty{width:100%;display:grid;place-items:center;color:#e4d2f4;font-size:20px;text-align:center}
+
 </style>
 </head>
 <body>
@@ -114,6 +138,30 @@ b{color:var(--fg)}
   <button class="hs" data-go="col" aria-label="Coleção" style="left:5.8%;top:61.4%;width:10.5%;height:18.1%"></button>
   <button class="hs" data-go="start" id="ov-start" aria-label="Iniciar" style="left:35.7%;top:66.7%;width:28.6%;height:12.8%"></button>
   <button class="hs" data-go="ach" aria-label="Conquistas" style="left:83.6%;top:61.4%;width:10.6%;height:18.1%"></button>
+  <button class="store-cart" data-go="store" aria-label="Abrir loja"><span>🛒</span><small>LOJA</small></button>
+ </section>
+ <section class="scr" id="sc-store" aria-label="Loja de diamantes">
+  <div class="dim"></div>
+  <div class="panel store-panel">
+   <div class="ttl">Loja de diamantes</div>
+   <div class="store-balance">💎 <b id="store-balance">0</b></div>
+   <button class="back nb" data-go="title">Voltar</button>
+   <div class="store-tabs">
+    <button class="tab on" data-store-tab="chests">Baús</button>
+    <button class="tab" data-store-tab="items">Itens</button>
+    <button class="tab" data-store-tab="exclusive">Exclusivos</button>
+   </div>
+   <div class="store-products" id="store-products"></div>
+   <div class="store-note" id="store-note">Baús podem conter itens ou Funkos. Repetidos não dão compensação.</div>
+   <div class="store-confirm" id="store-confirm" hidden>
+    <div class="store-confirm-box"><b id="store-confirm-title">Confirmar compra?</b><p id="store-confirm-text"></p>
+     <button class="nb" id="store-confirm-yes">Comprar</button><button class="nb" id="store-confirm-no">Cancelar</button>
+    </div>
+   </div>
+   <div class="store-result" id="store-result" hidden>
+    <div class="store-result-box"><b id="store-result-title">Compra concluída</b><p id="store-result-text"></p><button class="nb" id="store-result-ok">Continuar</button></div>
+   </div>
+  </div>
  </section>
  <section class="scr" id="sc-col" aria-label="Coleção">
   <div class="dim"></div>
@@ -1183,7 +1231,8 @@ function unlockFunko(id){
  MUTE=!!m.mute;
  VOLK=SET.lvl/3;
  if(Number.isInteger(m.diamonds)&&m.diamonds>0)diamonds=m.diamonds;
-if(Array.isArray(m.diamondFirstWins))m.diamondFirstWins.forEach(id=>diamondFirstWins.add(id));
+ if(m.items&&typeof m.items==='object')for(const id of Object.keys(items))items[id]=!!m.items[id];
+ if(Array.isArray(m.diamondFirstWins))m.diamondFirstWins.forEach(id=>diamondFirstWins.add(id));
 })();
 const collSlots=()=>[...PACK_CARDS.map((c,i)=>({k:'g'+i,title:c.title})),...WOLF_CARDS.map((c,i)=>({k:'w'+i,title:c.title}))];
 /* coleção real: uma carta entra quando é REVELADA no pacote (Gromp: 3, Lobos: 5); o Funko entra quando é entregue */
@@ -1234,11 +1283,43 @@ if(typeof Boss03!=='undefined'&&Boss03.Sound&&!Boss03.Sound.__vol){const S=Boss0
  function toggleMute(){MUTE=!MUTE;metaSave();vol();}
  /* navegação */
  let tab='cards';
+ let storeTab='chests',storePending=null;
+ const chestOffers=[{id:'common',name:'Baú comum',price:100,art:'📦',desc:'Um item ou Funko aleatório.'},{id:'rare',name:'Baú raro',price:300,art:'🎁',desc:'Um item ou Funko aleatório.'},{id:'legendary',name:'Baú lendário',price:1500,art:'✨',desc:'Um item ou Funko aleatório.'}];
+ function renderStore(){
+  const balance=$('store-balance'),box=$('store-products'),note=$('store-note');
+  if(balance)balance.textContent=diamonds;
+  Q('[data-store-tab]').forEach(b=>b.classList.toggle('on',b.dataset.storeTab===storeTab));
+  if(storeTab==='chests'){
+   box.innerHTML=chestOffers.map(c=>`<div class="store-card"><div class="art">${c.art}</div><b>${c.name}</b><small>${c.desc}</small><small>💎 ${c.price}</small><button data-chest="${c.id}" ${diamonds<c.price?'disabled':''}>Comprar</button></div>`).join('');
+   note.textContent='Baús podem conter itens ou Funkos. Funko repetido não dá compensação.';
+  }else{
+   box.innerHTML='<div class="store-empty">'+(storeTab==='items'?'Itens individuais: em breve.':'Exclusivos: em breve.')+'</div>';
+   note.textContent='Esta seção será ampliada depois. Seus diamantes ficam salvos.';
+  }
+ }
+ function requestChest(id){const c=chestOffers.find(x=>x.id===id);if(!c)return;if(diamonds<c.price){sayToast('Diamantes insuficientes.',2);return;}storePending=c;$('store-confirm-title').textContent='Confirmar compra?';$('store-confirm-text').textContent=`Comprar ${c.name} por ${c.price} diamantes?`;$('store-confirm').hidden=false;}
+ function openChestPurchase(){const c=storePending;if(!c)return;if(diamonds<c.price){$('store-confirm').hidden=true;storePending=null;renderStore();return;}diamonds-=c.price;
+  const availableItems=SHOP_ITEMS.filter(it=>!items[it.id]);
+  const rareFunkos=FUNKOS.filter(f=>f.rarity==='RARO');
+  const rareChance=c.id==='legendary'?1:(c.id==='rare'?.6:.2);
+  const chooseRare=rareFunkos.length&&Math.random()<rareChance;
+  const giveFunko=chooseRare||!availableItems.length&&FUNKOS.length>0||Math.random()<.5&&FUNKOS.length>0;
+  let reward='';
+  if(giveFunko){const pool=chooseRare?rareFunkos:FUNKOS;const f=pool[Math.floor(Math.random()*pool.length)];const got=unlockFunko(f.id);reward=got?`Você encontrou ${funkoLabel(f)} (${f.rarity})!`: `Você encontrou ${funkoLabel(f)}, mas ele já está na sua coleção. Não há compensação por repetidos.`;}
+  else if(availableItems.length){const it=availableItems[Math.floor(Math.random()*availableItems.length)];items[it.id]=true;if(it.id==='peitoral'){P.maxHp=12;P.hp=Math.min(12,P.hp+2);}reward=`Você recebeu: ${it.name}!`;}
+  else {const f=FUNKOS[Math.floor(Math.random()*FUNKOS.length)];const got=unlockFunko(f.id);reward=got?`Você encontrou ${funkoLabel(f)}!`:`Você encontrou ${funkoLabel(f)}, repetido. Não há compensação.`;}
+  metaSave();storePending=null;$('store-confirm').hidden=true;$('store-result-title').textContent='Baú aberto!';$('store-result-text').textContent=reward;$('store-result').hidden=false;renderStore();
+ }
+ $('store-confirm-yes').onclick=openChestPurchase;
+ $('store-confirm-no').onclick=()=>{$('store-confirm').hidden=true;storePending=null;};
+ $('store-result-ok').onclick=()=>{$('store-result').hidden=true;renderStore();};
+ $('store-products').addEventListener('click',e=>{const b=e.target.closest('[data-chest]');if(b)requestChest(b.dataset.chest);});
+ Q('[data-store-tab]').forEach(b=>b.addEventListener('click',()=>{storeTab=b.dataset.storeTab;renderStore();}));
  const blur=()=>{try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}};
  function show(id){
   MENU.screen=id;$('ov-plate').classList.toggle('off',id==='play');Q('.scr').forEach(s=>s.classList.toggle('on',s.id==='sc-'+id));
   $('ov-gear').hidden=(id!=='play');MENU.block=(id!=='play')||MENU.pause;
-  if(id==='col')renderColl();if(id==='col'||id==='ach')vol();
+  if(id==='col')renderColl();if(id==='col'||id==='ach')vol();if(id==='store')renderStore();
   blur();if(id==='title'){const b=$('ov-start');b&&b.focus&&b.focus();}else if(id==='col'||id==='ach'){const b=ov.querySelector('#sc-'+id+' .back');b&&b.focus&&b.focus();}}
  function funkoIcon(c,id=FUNKO_DEFAULT){
  const f=funkoById(id);
@@ -1350,7 +1431,7 @@ for(const f of FUNKOS){
  addEventListener('keydown',e=>{
   const c=e.code;
   if(c==='Escape'){
-   if(MENU.screen==='col'||MENU.screen==='ach'){show('title');e.stopImmediatePropagation();return;}
+   if(MENU.screen==='col'||MENU.screen==='ach'||MENU.screen==='store'){show('title');e.stopImmediatePropagation();return;}
    if(MENU.screen==='title'){e.stopImmediatePropagation();return;}
    if(MENU.pause){if(cf.style.display==='block')cancelAsk();else closePause();e.stopImmediatePropagation();return;}
    if(!dialogue&&!shopOpen&&packState==='none'){openPause();e.stopImmediatePropagation();}
