@@ -137,8 +137,9 @@ b{color:var(--fg)}
  <div class="pm" id="ov-pm">
   <div class="dim" style="background:rgba(20,8,36,.5)"></div>
   <div class="pp" role="dialog" aria-label="Pausa">
-   <h2>PAUSA</h2>
-   <div id="ov-menu">
+<h2>PAUSA</h2>
+ <div id="pm-diamonds" style="color:#ff6fb5;text-align:center;font:bold 16px 'Pixelify Sans',Verdana,sans-serif">◆ 0</div>
+ <div id="ov-menu">   <div id="ov-menu">
     <button class="it" id="ov-resume">Continuar</button>
     <button class="it" id="ov-restart">Reiniciar fase</button>
     <button class="it" id="ov-tomenu">Voltar ao menu inicial</button>
@@ -244,8 +245,7 @@ const WOLF_CFG={
 const FUNKOS=[
  {id:'spiderman',name:'Spider-Man',number:1387,rarity:'RARO',imgSrc:'../assets/spiderman-1387.png'},
  {id:'roy_mustang',name:'Roy Mustang',number:393,rarity:'COMUM',imgSrc:'../assets/roy-mustang-393.png'},
- {id:'alphonse_elric',name:'Alphonse Elric',number:452,rarity:'COMUM',imgSrc:'../assets/alphonse-elric-452.png'},
- {id:'edward_elric',name:'Edward Elric',number:1577,rarity:'RARO',imgSrc:'../assets/edward-elric-1577.png'},
+{id:'alphonse_elric',name:'Alphonse Elric',number:452,rarity:'COMUM',imgSrc:'../assets/funkos/alphonse-elric-452.png'}, {id:'edward_elric',name:'Edward Elric',number:1577,rarity:'RARO',imgSrc:'../assets/edward-elric-1577.png'},
  {id:'inosuke',name:'Inosuke Hashibira',number:870,rarity:'COMUM',imgSrc:'../assets/inosuke-870.png'},
  {id:'sanemi',name:'Sanemi Shinazugawa',number:1253,rarity:'COMUM',imgSrc:'../assets/sanemi-1253.png'}
 ];
@@ -327,7 +327,11 @@ const TYPES=[
 for(let h=0;h<6;h++){const a=areaForHorde(h),types=HORDES[h].types;for(let i=0;i<3;i++){const x=a.x1+T*(4+i*3);const ty=TYPES[types[i]];enemiesList.push({id:`h${h}e${i}`,horde:h,x,home:x,y:160-ty.h,w:ty.w,h:ty.h,type:types[i],hp:ty.hp,max:ty.hp,dir:-1,cd:1.2+i*.5,dead:false,die:0,flash:0,stun:0,kb:0,active:h===0,patrolMin:a.x1+3*T+2,patrolMax:a.x2-24,slot:i,ret:false});}}
 function spawnHorde(h){currentHorde=h;for(const e of hordeEnemies(h))e.active=true;unlockedHorde=Math.max(unlockedHorde,h);sayToast(`${HORDES[h].label} começou!`,2.5);}
 function nearestEnemy(x,filter=()=>true){let best=null,bd=Infinity;for(const e of enemiesList){if(e.dead||!e.active||!filter(e))continue;const d=Math.abs((e.x+e.w/2)-x);if(d<bd){bd=d;best=e;}}return best;}
-function enemyDrop(e){e.dead=true;e.die=.35;kills++;if(!e.lastHitByAlly&&items.autocura)P.hp=Math.min(P.maxHp,P.hp+.5);snd(850,.1);puff(e.x+e.w/2,e.y,8,'#f2c230');if(allHordeDead(e.horde)){completedHordes.add(e.horde);payReward('horda'+e.horde,HORDES[e.horde].reward,e.x,e.y);sayToast(`${HORDES[e.horde].label} derrotada! +${HORDES[e.horde].reward} moedas`,2.5);}}
+function enemyDrop(e){
+ if(!e.dead&&Number.isInteger(e.type)&&e.type>=0&&e.type<=2){
+  addDiamonds([60,60,80][e.type]);
+ }
+ e.dead=true;e.die=.35;kills++;if(!e.lastHitByAlly&&items.autocura)P.hp=Math.min(P.maxHp,P.hp+.5);snd(850,.1);puff(e.x+e.w/2,e.y,8,'#f2c230');if(allHordeDead(e.horde)){completedHordes.add(e.horde);payReward('horda'+e.horde,HORDES[e.horde].reward,e.x,e.y);sayToast(`${HORDES[e.horde].label} derrotada! +${HORDES[e.horde].reward} moedas`,2.5);}}
 /* ---------------- ITENS / LOJA ---------------- */
 const SHOP_ITEMS=[
  {id:'area',name:'Espada de Dano em Área',price:30,desc:'Um golpe pode atingir até 2 inimigos.'},
@@ -416,7 +420,7 @@ function updateGromp(dt){
  else if(s==='zoom'){if(G.t>=.9){G.state='zoomout';G.t=0;}}
  else if(s==='zoomout'){if(G.t>=.5){G.state='fight';G.cine=false;G.fighting=true;G.phase='idle';G.pt=GROMP_CFG.startDelay;}}
  else if(s==='fight')fightStep(dt);
- else if(s==='dying'){G.pt+=dt;if(G.pt>=1.4){G.state='chest';grompDone=true;payReward('gromp',GROMP_CFG.rewardCoins,G.x,G.y-6);startDialogue(VICTORY_LINES);}}
+ else if(s==='dying'){G.pt+=dt;if(G.pt>=1.4){G.state='chest';grompDone=true;payReward('gromp',GROMP_CFG.rewardCoins,G.x,G.y-6);payFirstWinDiamonds('gromp',300);startDialogue(VICTORY_LINES);}}
 }
 function drawGromp(){
  const C=GROMP_CFG,st=G.state,bx=G.bx-cam+(st==='shake'?Math.sin(G.t*60)*2:0);
@@ -519,8 +523,7 @@ function updateWolves(dt){const A=WV.A,c=WOLF_CFG;if(!A)return;
   wolvesAtkStep(dt);
   for(let i=shots.length-1;i>=0;i--){const q=shots[i];if(q.type==='wave'&&(q.x<A.x1||q.x>A.x2))q.life=0;}
  }
- else if(st==='dying'){if(WV.t>=1.4){WV.state='chest';WV.chestX=(A.x1+A.x2)/2;wolvesDone=true;payReward('lobos',c.rewardCoins,WV.chestX,140);for(let i=0;i<12;i++)parts.push({x:WV.chestX+(Math.random()-.5)*30,y:150,vx:(Math.random()-.5)*50,vy:-30-Math.random()*40,t:0,life:.8,s:3,c:'#e5b94f'});sayToast('A passagem foi liberada!',3);snd(900,.3);}}
-}
+else if(st==='dying'){if(WV.t>=1.4){WV.state='chest';WV.chestX=(A.x1+A.x2)/2;wolvesDone=true;payReward('lobos',c.rewardCoins,WV.chestX,140);payFirstWinDiamonds('lobos',450);for(let i=0;i<12;i++)parts.push({x:WV.chestX+(Math.random()-.5)*30,y:150,vx:(Math.random()-.5)*50,vy:-30-Math.random()*40,t:0,life:.8,s:3,c:'#e5b94f'});sayToast('A passagem foi liberada!',3);snd(900,.3);}}}
 /* ---- desenho: lobos ---- */
 function drawWolf(w){
  if(w.dead&&!(w.die>0))return;
@@ -840,8 +843,7 @@ if(COL.A&&typeof Boss03!=='undefined'&&Boss03.Colosso){
   instantKill:()=>colosKill(),
   setCombatLocked:v=>{COL.locked=v;},
   onReward:()=>{sayToast('Baú aberto!',3);},   /* a moeda da Sentinela é paga na derrota (onEvent 'defeated'), uma única vez; o baú não paga de novo */
-  onEvent:n=>{if(n==='defeated'){payReward('sentinela',COLOSSO_CFG.rewardCoins,COL.boss.x,130);sayToast(`${COLOSSO_CFG.name} derrotada! +${COLOSSO_CFG.rewardCoins} moedas`,3);}}
- }});
+onEvent:n=>{if(n==='defeated'){payReward('sentinela',COLOSSO_CFG.rewardCoins,COL.boss.x,130);payFirstWinDiamonds('sentinela',600);sayToast(`${COLOSSO_CFG.name} derrotada! +${COLOSSO_CFG.rewardCoins} moedas`,3);}} }});
  /* Zona dos 3 golpes cobre também o espaço DEBAIXO do chefe: ela passa a começar na borda de trás do corpo (antes começava na borda da frente e quem ficava dentro da silhueta escapava).
     O alcance para fora (campo 'to'), a altura, os tempos e o dano ficam exatamente como aprovados. A fúria já é um raio a partir do centro e já cobre o corpo. */
  for(const id of ['atk1','atk2','atk3'])Boss03.CONFIG.attacks[id].zone.from=-2*Boss03.CONFIG.body.halfWidth;
@@ -1067,7 +1069,16 @@ function drawShop(){for(const a of areas){if(a.type!=='shop')continue;const sx=a
   R(cx+62,140,3,20,'#4a4458');R(cx+59,126,9,14,'#4fc3e8');R(cx+61,128,3,6,'#b8f0ff');
   g.save();g.translate(0,16);R(sx,126,38,18,'#65452e');R(sx-3,121,44,6,'#b58b55');R(sx+5,108,5,13,'#8b5d38');R(sx+27,108,5,13,'#8b5d38');R(sx+12,110,14,10,'#9b73c4');R(sx+15,104,8,7,'#e6c98c');g.restore();}}
 function drawEnvironment(){const sk=colossoShake();g.save();g.translate(sk[0],sk[1]);bg();drawWolfBg();drawColossoBg();tiles();scnFringe();drawWolfFront();drawColossoFront();drawBeams();drawShop();for(const e of enemiesList)drawEnemy(e);for(const s of shots){if(s.type==='wave'){drawWave(s);}else if(s.type==='spit'){R(s.x-cam-4,s.y-3,9,6,'#7d2fd6');R(s.x-cam-2,s.y-2,5,3,'#c79bff');}else R(s.x-cam-2,s.y-2,5,5,s.type==='cannon'?'#d5d8e2':s.purple?'#a45bff':'#8fe0ff');}drawGromp();drawWolves();drawColosso();drawAllies();for(const p of parts){g.globalAlpha=1-p.t/p.life;R(p.x-cam,p.y,p.s,p.s,p.c||'#fff');}g.globalAlpha=1;drawPlayer();scnLight();g.restore();}
-function drawHUD(){for(let i=0;i<Math.ceil(P.maxHp);i++){const x=6+i*9;R(x,166,6,6,'#3b2a3f');if(P.hp>=i+1)R(x,166,6,6,'#e8404f');else if(P.hp>=i+.5)R(x,166,3,6,'#e8404f');}R(6,6,6,6,'#f2c230');u.font='bold 9px "Pixelify Sans",Verdana,sans-serif';u.textBaseline='top';u.fillStyle='#fff';if(!shopOpen)u.fillText(coins,15,5);if(!shopOpen)u.fillText(`Minions ${kills}/18`,6,17);const h=HORDES[Math.min(currentHorde,5)];if(!shopOpen)u.fillText(h.label,6,28);for(let i=0;i<6;i++){const x=W/2-38+i*13;R(x,167,11,11,'#ffffff66');R(x+1,168,9,9,items[SHOP_ITEMS[i].id]?'#b28b43':'#241d2e');}for(let i=0;i<3;i++){const sx=W-14-i*13;R(sx+3,166,2,7,'#4a4458');R(sx,171,8,2,'#4a4458');R(sx+3,173,2,4,'#4a4458');}
+function drawHUD(){for(let i=0;i<Math.ceil(P.maxHp);i++){const x=6+i*9;R(x,166,6,6,'#3b2a3f');if(P.hp>=i+1)R(x,166,6,6,'#e8404f');else if(P.hp>=i+.5)R(x,166,3,6,'#e8404f');}R(6,6,6,6,'#f2c230');u.font='bold 9px "Pixelify Sans",Verdana,sans-serif';u.textBaseline='top';u.fillStyle='#fff';if(!shopOpen)u.fillText(coins,15,5);if(!shopOpen){
+ const dx=15+u.measureText(String(coins)).width+8;
+ R(dx+2,6,2,1,'#ff6fb5');
+ R(dx+1,7,4,1,'#ff6fb5');
+ R(dx,8,6,1,'#ff6fb5');
+ R(dx+1,9,4,1,'#ff6fb5');
+ R(dx+2,10,2,1,'#ff6fb5');
+ u.fillStyle='#fff';
+ u.fillText(diamonds,dx+9,5);
+}if(!shopOpen)u.fillText(`Minions ${kills}/18`,6,17);const h=HORDES[Math.min(currentHorde,5)];if(!shopOpen)u.fillText(h.label,6,28);for(let i=0;i<6;i++){const x=W/2-38+i*13;R(x,167,11,11,'#ffffff66');R(x+1,168,9,9,items[SHOP_ITEMS[i].id]?'#b28b43':'#241d2e');}for(let i=0;i<3;i++){const sx=W-14-i*13;R(sx+3,166,2,7,'#4a4458');R(sx,171,8,2,'#4a4458');R(sx+3,173,2,4,'#4a4458');}
 if(P.dead){R(0,0,W,H,'#000c');g.fillStyle='#fff';g.textAlign='center';g.fillText('Você caiu! Aperte ENTER para recomeçar',W/2,88);g.textAlign='left';}}
 /* ---- NPC Cacau: retrato ao lado de todas as mensagens ---- */
 const NPC_NAME='Cacau';
@@ -1099,16 +1110,33 @@ const MENU={on:false,block:false,screen:'play',pause:false};
 const COLL={cards:{},funko:false,funkos:{}},SET={lvl:3};
 const META_KEY='everheart.meta.v1',COLL_TOTAL=()=>PACK_CARDS.length+WOLF_CARDS.length;
 function metaLoad(){let s=null;try{s=localStorage.getItem(META_KEY)}catch(e){}if(!s){try{if(typeof window.name==='string'&&window.name.indexOf('EH:')===0)s=window.name.slice(3)}catch(e){}}try{return s?JSON.parse(s)||{}:{}}catch(e){return{}}}
+let diamonds=0;
+const diamondFirstWins=new Set();
 function metaSave(){
  const s=JSON.stringify({
   cards:COLL.cards,
   funko:COLL.funko,
   funkos:COLL.funkos,
   lvl:SET.lvl,
-  mute:MUTE
+  mute:MUTE,
+diamonds:diamonds,
+diamondFirstWins:[...diamondFirstWins]
  });
  try{localStorage.setItem(META_KEY,s)}catch(e){}
  try{window.name='EH:'+s}catch(e){}
+}
+function addDiamonds(n){
+ if(!Number.isInteger(n)||n<=0)return false;
+ diamonds+=n;
+ metaSave();
+ return true;
+}
+function payFirstWinDiamonds(id,n){
+ if(!id||diamondFirstWins.has(id)||!Number.isInteger(n)||n<=0)return false;
+ diamondFirstWins.add(id);
+ diamonds+=n;
+ metaSave();
+ return true;
 }
 
 function unlockFunko(id){
@@ -1133,6 +1161,8 @@ function unlockFunko(id){
  if(Number.isInteger(m.lvl))SET.lvl=clamp(m.lvl,0,5);
  MUTE=!!m.mute;
  VOLK=SET.lvl/3;
+ if(Number.isInteger(m.diamonds)&&m.diamonds>0)diamonds=m.diamonds;
+if(Array.isArray(m.diamondFirstWins))m.diamondFirstWins.forEach(id=>diamondFirstWins.add(id));
 })();
 const collSlots=()=>[...PACK_CARDS.map((c,i)=>({k:'g'+i,title:c.title})),...WOLF_CARDS.map((c,i)=>({k:'w'+i,title:c.title}))];
 /* coleção real: uma carta entra quando é REVELADA no pacote (Gromp: 3, Lobos: 5); o Funko entra quando é entregue */
@@ -1281,7 +1311,7 @@ for(const f of FUNKOS){
  function goto(h){try{history.replaceState(null,'',location.pathname+location.search+(h||''));}catch(e){}try{location.reload();}catch(e){}}
  /* pausa */
  const pm=$('ov-pm'),menuEl=$('ov-menu'),cf=$('ov-cf');let act=null;
- function openPause(){if(MENU.screen!=='play'||MENU.pause)return;MENU.pause=true;MENU.block=true;menuEl.style.display='';cf.style.display='none';pm.classList.add('on');vol();$('ov-resume').focus();}
+ function openPause(){if(MENU.screen!=='play'||MENU.pause)return;MENU.pause=true;MENU.block=true;menuEl.style.display='';cf.style.display='none';pm.classList.add('on');const pd=$('pm-diamonds');if(pd){pd.textContent='◆ '+diamonds;}vol();$('ov-resume').focus();}
  function closePause(){MENU.pause=false;MENU.block=(MENU.screen!=='play');pm.classList.remove('on');menuEl.style.display='';cf.style.display='none';blur();}
  function ask(t,a){act=a;$('ov-cft').textContent=t;menuEl.style.display='none';cf.style.display='block';$('ov-no').focus();}
  function cancelAsk(){menuEl.style.display='';cf.style.display='none';$('ov-resume').focus();}
