@@ -38,3 +38,15 @@ R (uma vez): cancela golpe/carga/chama, corpo congelado 5 s, +60 no fim, depois 
 - ULT: energia azul-escura/violeta nasce sob o jogador, percorre o piso até o dragão e o prende por 5 s.
 - Portal: arco do fundo, separado do selo; acende depois da vitória; atravessá-lo mostra "FASE CONCLUÍDA" (espaço reservado para a próxima fase).
 - **Pendente:** a imagem com as regiões branca/vermelha não chegou; a área caminhável é a elipse do piso das referências. Ajustar em `DRAGON_CFG.arena.floor`.
+
+## Animações da prancha (`assets/images/dragao/prancha_animacoes.png`)
+
+- A prancha NÃO aparece no jogo. `tools/dragao_prancha.py` recorta cada quadro com transparência, alinha chão e tronco (sem escala por quadro) e gera quadros intermediários por fluxo óptico. Resultado: `dragao_prancha_sheet.png` + `dragao_prancha.json`.
+- `tools/embutir_prancha.py` embute a folha em `src/index.html` (a linha `sheet:` e a constante `PR`).
+- Clipes: idle (respiração, ciclo), walk (caminhada, ciclo), garra, cauda, sopro, rugido, transf, dano, atord (ciclo), morte; pontes `atord_in`, `atord_out`, `rugido_out`.
+- Garra e cauda começam e terminam na postura de repouso (idle 0), para o golpe continuar o movimento e não trocar de imagem.
+- Tempo decorrido: cada pose é uma posição fracionária no clipe. Trocas de clipe e de lado dissolvem as poses anteriores (até 3), nunca corte seco.
+- Cauda: o dragão gira para o lado do jogador por dissolução com a imagem espelhada.
+- Sopro: o quadro 4 da prancha traz o feixe pintado; ele foi descartado e o feixe é desenhado em código.
+- Testes: `tests/12_dragao.js` cobre clipes, pontes, tempo decorrido, dissolução, lado do corpo, morte progressiva e idle sem congelar.
+- Pendente de revisão visual humana: o clarão branco no primeiro quadro da fúria (é o flash de entrada, `DR.flash`).

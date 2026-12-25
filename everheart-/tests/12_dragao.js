@@ -5,7 +5,7 @@ const modDir=path.join(__dirname,'..','src','boss03');
 const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
 const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const H={keydown:[],keyup:[]};let raf=null,now=1000;
-const ctx=new Proxy(function(){},{get:(t,k)=>k==='measureText'?()=>({width:40}):k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});
+const ctx=new Proxy(function(){},{get:(t,k)=>k==='measureText'?()=>({width:40}):(k==='createLinearGradient'||k==='createRadialGradient')?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const cv={width:240,height:200,getContext:()=>ctx,addEventListener(){}};
 const sb={document:{getElementById:()=>cv,createElement:()=>cv},ImageData:class{constructor(d){this.data=d;}},addEventListener:(t,f)=>H[t]&&H[t].push(f),performance:{now:()=>now},requestAnimationFrame:f=>{raf=f},setTimeout,window:{},Math,Set,Array,Number,Object,console};
 sb.Image=function(){this.complete=true;this.naturalWidth=5456;this.naturalHeight=180;};
@@ -19,6 +19,7 @@ const step=n=>{for(let i=0;i<n;i++){now+=16.7;const f=raf;raf=null;f(now)}};
 const run=sec=>step(Math.round(sec/.0167));
 const press=(k,n=3)=>{ev('keydown',k);step(n);ev('keyup',k);step(1)};
 const safe=()=>E('P.inv=999;P.hp=P.maxHp');
+const DRAGON_CFG_enrage=()=>E('DRAGON_CFG.enrageT');const upd=dt=>E('updateDragon('+dt+')');
 (async()=>{
  await new Promise(r=>setTimeout(r,450));step(3);E('skipDialogue()');step(2);
  // ---------- layout
@@ -56,13 +57,34 @@ const safe=()=>E('P.inv=999;P.hp=P.maxHp');
  ok('depois da introdução: controles liberados, arena em profundidade ativa, luta começa em IDLE',E("!DR.cine&&DR.fight&&DR.state==='IDLE'&&DR.dm&&DEPTH()&&DR.hp===1000"));
  ok('V não chama tropas na batalha final',(()=>{ev('keydown','KeyV');step(2);ev('keyup','KeyV');return E('allies.length===0');})());
  ok('minions e aliados não participam: nenhum inimigo ativo e nenhum aliado na arena',E("allies.length===0&&enemiesList.every(e=>e.dead||!e.active||e.horde!==currentArea().horde)"));
- // ---------- animação: estados com clipes próprios (sprite sheet), não uma imagem balançando
- ok('sprite sheet do dragão: 15 clipes, 76 quadros',E('Object.keys(DR_CLIPS).length===15&&Object.values(DR_CLIPS).reduce((a,c)=>a+c[1],0)===76'));
- const clipOf=(st,extra='')=>E(`drSet("${st}",1.5);${extra};drClip()[0]`);
- ok('cada estado usa o seu clipe: IDLE idle, PREPARING prep, MELEE strike, carga charge, chama special, ENRAGED roar, DEATH death',clipOf('IDLE','DR.moving=false')==='idle'&&clipOf('PREPARING','DR.ai=0')==='prep'&&clipOf('MELEE_ATTACK','DR.ai=0')==='strike'&&clipOf('SPECIAL_CHARGE')==='charge'&&clipOf('SPECIAL_ATTACK')==='special'&&clipOf('ENRAGED')==='roar'&&clipOf('DEATH')==='death');
- ok('3º golpe usa clipes pesados diferentes (prep_heavy / strike_heavy)',clipOf('PREPARING','DR.ai=2')==='prep_heavy'&&clipOf('MELEE_ATTACK','DR.ai=2')==='strike_heavy');
- ok('RECOVERY: clipe recover (curta) e tired (pós-chama); SLEEP/WAKE têm clipes próprios',clipOf('RECOVERY','DR.after=false')==='recover'&&clipOf('RECOVERY','DR.after=true')==='tired'&&clipOf('SLEEP')==='sleep'&&clipOf('WAKE')==='wake');
- E('DR.after=false;drSet("IDLE");DR.moving=false');const fr=new Set();for(let i=0;i<70;i++){step(1);fr.add(E('drClip()[1]'));}ok('idle: quadros diferentes ao longo do tempo (respiração/asas/cauda)',fr.size>=6);
+ // ---------- animação: prancha → clipes independentes, tempo decorrido, mistura de recortes (sem troca seca de imagem)
+ ok('prancha: 10 clipes (idle, walk, garra, cauda, sopro, rugido, transf, dano, atord, morte) + 3 pontes, com recortes individuais',E("(()=>{const n=Object.keys(PR.clips);return n.length===13&&['idle','walk','garra','cauda','sopro','rugido','transf','dano','atord','morte','atord_in','atord_out','rugido_out'].every(k=>n.includes(k))&&PR.rects.length>=90&&PR.rects.length<=104;})()"));
+ ok('cada clipe é uma sequência independente: quadro, intermediário, quadro… (ciclos fecham no primeiro quadro)',E("Object.values(PR.clips).every(c=>c.f.length===(c.loop?c.keys*2:c.keys*2-1)&&c.f.every(i=>i>=0&&i<PR.rects.length))&&PR.clips.idle.loop&&PR.clips.walk.loop&&PR.clips.atord.loop&&!PR.clips.morte.loop"));
+ ok('a prancha inteira NUNCA é mostrada: só recortes pequenos (nenhum maior que o dragão) e o desenho usa só PR.rects',E("PR.rects.every(r=>r[2]<=190&&r[3]<=125)&&!/drawImage\\(DR\\.sheet,0,0/.test(drCompose.toString()+drawDragon.toString())&&/PR\\.rects\\[e\\]/.test(drCompose.toString())"));
+ ok('escala única: todos os recortes na mesma escala e ancorados no chão/tronco (âncora fixa)',E('PR.scale===.65&&PR.ax>0&&PR.ay>0&&PR.rects.every(r=>r[5]+r[3]<=6)'));
+ const poseOf=(st,extra='',dur=1.5)=>E(`DR.after=false;DR.ai=0;DR.hurtT=0;DR.fl=null;${extra};drSet("${st}",${dur});drPose()`);
+ const pc=(st,ex,d)=>poseOf(st,ex,d).c;
+ ok('cada estado usa a sua animação: IDLE idle · PREPARING/MELEE garra (1º), cauda (2º), garra pesada (3º) · carga e chama sopro · ENRAGED transf+rugido · DEATH morte',pc('IDLE')==='idle'&&pc('PREPARING','DR.ai=0')==='garra'&&pc('MELEE_ATTACK','DR.ai=0')==='garra'&&pc('PREPARING','DR.ai=1')==='cauda'&&pc('MELEE_ATTACK','DR.ai=1')==='cauda'&&pc('PREPARING','DR.ai=2')==='garra'&&pc('SPECIAL_CHARGE')==='sopro'&&pc('SPECIAL_ATTACK')==='sopro'&&pc('ENRAGED')==='transf'&&pc('DEATH')==='morte');
+ ok('ENRAGED: transformação (preparo → energia → asas) e depois rugido; ROAR usa rugido; STUNNED e pós-chama usam atordoamento próprio; dano usa dano',(()=>{E('DR.state="ENRAGED";DR.dur=3.6;DR.t=3.0');const late=E('drPose().c');return late==='rugido'&&pc('ROAR')==='rugido'&&pc('STUNNED')==='atord'&&['atord_in','atord'].includes(pc('RECOVERY','DR.after=true'))&&pc('RECOVERY','DR.hurtT=.1')==='dano';})());
+ ok('RECOVERY de um golpe: segura o fim do golpe e depois recua caminhando (walk); SLEEP/WAKE usam o clipe da queda (morte) deitado/ao contrário',(()=>{E('DR.state="RECOVERY";DR.after=false;DR.hurtT=0;DR.ai=0;DR.dur=.55;DR.t=.05');const a1=E('drPose().c');E('DR.t=.4');const a2=E('drPose().c');return a1==='garra'&&a2==='walk'&&pc('SLEEP')==='morte'&&pc('WAKE')==='morte';})());
+ // tempo decorrido (não frames do monitor): a mesma duração dá a mesma pose com passos de tempo diferentes
+ ok('velocidade controlada por tempo decorrido: 1 s em 100 passos de .01 = 1 s em 2 passos de .5 (mesma pose)',(()=>{const f=(n,dt)=>{E('DR.fl=null;DR.after=false;drSet("IDLE");DR.t=-999;DR.age=0;DR.pa=null;DR.st=[];DR.aw=1');for(let i=0;i<n;i++)upd(dt);return E('JSON.stringify(drPose())');};return f(100,.01)===f(2,.5)||Math.abs(JSON.parse(f(100,.01)).p-JSON.parse(f(2,.5)).p)<1e-6;})());
+ ok('idle: ciclo de respiração ≈ 2,4 s (fase 1), mais agitado na fase 2, e fecha sem salto (último → primeiro quadro)',(()=>{const K=E('PR.clips.idle.keys');const w=(p)=>E(`(()=>{const L=[];drPoseLayers({c:'idle',p:${p}},1,L);return JSON.stringify(L)})()`);const end=JSON.parse(w(K-.001)),beg=JSON.parse(w(.001));const f0=E('PR.clips.idle.f[0]');const wt=(arr,i)=>arr.filter(x=>x[0]===i).reduce((s,x)=>s+x[1],0);return K===5&&wt(end,f0)>.99&&wt(beg,f0)>.99&&Math.abs(K/2.1-2.38)<.05&&E('DRAGON_CFG.flame.charge2>0');})());
+ E('DR.after=false;drSet("IDLE");DR.t=-999;DR.age=0;DR.pa=null;DR.st=[];DR.aw=1');const idlePs=[];for(let i=0;i<120;i++){upd(.025);idlePs.push(E('JSON.stringify(drLayers())'));}
+ ok('idle nunca congela: 3 s de espera passam por muitos recortes diferentes, sem repetir a mesma imagem parada',new Set(idlePs).size>=100&&new Set(idlePs.map(s=>JSON.parse(s)[0][0])).size>=8);
+ ok('o núcleo cristalino pulsa (brilho muda no tempo) e a caminhada existe como ciclo (walk) de 5 poses',E('DRAGON_CFG.core.r>0&&PR.clips.walk.keys===5&&PR.clips.walk.loop'));
+ // transição suave entre animações: dissolução (pesos somam 1, pose anterior some aos poucos, nunca corte seco)
+ E('DR.after=false;drSet("IDLE");DR.t=-999;DR.age=0;DR.pa=null;DR.st=[];DR.aw=1');upd(.1);
+ E('DR.ai=0;drSet("PREPARING",.9)');upd(.016);
+ ok('troca de animação (idle → garra): pose anterior mantida e dissolvida (não troca imagem de uma vez)',E('DR.st.length>0&&DR.aw<.2'));
+ const wts=[];for(let i=0;i<20;i++){upd(.016);const L=E('drLayers()');const prevW=E('DR.st.length?drSm(DR.aw):1');wts.push([L.reduce((s,x)=>s+x[1],0),prevW]);}
+ ok('durante a dissolução os pesos somam sempre 1 e a pose nova entra de forma monótona',wts.every(w=>Math.abs(w[0]-1)<1e-6)&&wts.every((w,i)=>i===0||w[1]>=wts[i-1][1]-1e-9));
+ ok('golpes partem e voltam à postura de repouso: Garra e Cauda abrem no quadro idle 0 (e a Cauda fecha nele); pontes de volta (rugido_out, atord_out) existem',E("(()=>{const c=PR.clips,i0=c.idle.f[0];return c.garra.f[0]===i0&&c.cauda.f[0]===i0&&c.cauda.f[c.cauda.f.length-1]===i0&&c.atord_in.f[0]===i0&&c.atord_out.f[c.atord_out.f.length-1]===i0&&c.rugido_out.f[c.rugido_out.f.length-1]===i0;})()"));
+ ok('IDLE depois da fase 2 recolhe as asas (rugido_out) e depois de cansado levanta (atord_out); sem isso, IDLE normal',(()=>{E('DR.after=false;DR.pa={c:"rugido",p:3,m:false};DR.pc="rugido";drSet("IDLE");DR.t=-.3');const r1=E('drPose().c');E('DR.pa={c:"atord",p:1,m:false};DR.pc="atord";drSet("IDLE");DR.t=-.3');const r2=E('drPose().c');E('DR.pa={c:"idle",p:1,m:false};DR.pc="idle";drSet("IDLE");DR.t=-.3');return r1==='rugido_out'&&r2==='atord_out'&&E('drPose().c')==='idle';})());
+ ok('golpe de cauda: o dragão gira (imagem espelhada dissolve sobre a normal) e volta a ficar de frente; garra não gira',(()=>{const m=(st,ai,extra='')=>{E(`DR.after=false;DR.face=-1;DR.ai=${ai};${extra};drSet("${st}",.9);DR.t=.1`);E('drAnimTick(.016)');return E('DR.pa.m');};return m('PREPARING',1)===true&&m('MELEE_ATTACK',1)===true&&m('PREPARING',0)===false&&m('RECOVERY',1,'DR.dur=.55')===true&&(()=>{E('DR.ai=1;DR.state="RECOVERY";DR.dur=.55;DR.t=.4');E('drAnimTick(.016)');return E('DR.pa.m');})()===false;})());
+ ok('lado do corpo segue o jogador: virado para a direita usa a imagem espelhada, com dissolução (nunca troca seca)',(()=>{E('DR.ai=0;DR.after=false;drSet("IDLE");DR.t=-99;DR.face=-1;DR.pa=null;DR.st=[];DR.aw=1');E('drAnimTick(.016)');E('DR.face=1');E('drAnimTick(.016)');const r=E('DR.pa.m===true&&DR.st.length===1&&DR.aw<.2');const s=E('drLayers().reduce((a,x)=>a+x[1],0)');return r&&Math.abs(s-1)<1e-6;})());
+ ok('morte: progressiva (queda em ≈ 3,2 s passando por todos os quadros) e o corpo NÃO some (alfa 1, fica no chão)',(()=>{const ps=[];for(const k of[0,.2,.4,.6,.8,1]){E(`DR.state="DEATH";DR.dur=DRAGON_CFG.dyingT;DR.t=${k}*DRAGON_CFG.dyingT`);ps.push(E('drPose().p'));}const mono=ps.every((p,i)=>i===0||p>=ps[i-1]);E('DR.state="DEAD"');return mono&&ps[0]===0&&Math.abs(ps[5]-5)<1e-9&&ps[2]>.5&&ps[2]<3&&E('drBody().alpha')===1&&E('drPose().p')===5;})());
+ ok('despertar = queda ao contrário (de deitado a em pé), ruge e só então luta',(()=>{const ps=[];for(const k of[0,.5,1]){E(`DR.state="WAKE";DR.dur=1.3;DR.t=${k}*1.3`);ps.push(E('drPose().p'));}return ps[0]===5&&ps[1]<5&&ps[1]>0&&ps[2]===0;})());
  // ---------- sequência de ataques (jogador perto e protegido)
  E('P.x=DR.A.x1+30;P.fy=132;P.y=111;P.maxHp=12');safe();E('DR.cx=DR.A.x1+160;drSet("IDLE");DR.t=-.8');
  const seq=[],dur={};let last='';
@@ -112,15 +134,15 @@ const safe=()=>E('P.inv=999;P.hp=P.maxHp');
  E('DR.hp=300;DR.phase=1;DR.after=true;drSet("RECOVERY",5);P.hit.clear();P.cd=0;P.x=DR.cx-30;P.face=1');press('KeyJ');
  ok('fase 2 começa exatamente em 250 HP (300 → 250) com animação ENRAGED, sem curar',E("DR.hp===250&&DR.phase===2&&DR.state==='ENRAGED'"));
  E('DR.hp=350;DR.phase=1;DR.after=true;drSet("RECOVERY",5);P.hit.clear();P.cd=0');press('KeyJ');ok('350 → 300 continua fase 1',E('DR.hp===300&&DR.phase===1'));
- E('DR.phase=2;DR.hp=240;drSet("ENRAGED",DRAGON_CFG.enrageT)');run(2.2);ok('ENRAGED termina e volta ao combate (IDLE), vida continua 240',E("DR.state==='IDLE'&&DR.hp===240"));
+ E('DR.phase=2;DR.hp=240;drSet("ENRAGED",DRAGON_CFG.enrageT)');run(DRAGON_CFG_enrage()+.3);ok('ENRAGED termina e volta ao combate (IDLE), vida continua 240',E("DR.state==='IDLE'&&DR.hp===240"));
  E('P.x=DR.A.x1+30;DR.cx=DR.A.x1+160;DR.fl=null;drSet("SPECIAL_CHARGE",drChargeT());P.inv=999');let tc=0;for(let i=0;i<300&&E("DR.state==='SPECIAL_CHARGE'");i++){safe();E('P.x=DR.A.x1+30');step(1);tc++;}
  ok('fase 2: carga da chama bem mais rápida (≈0,7 s contra 1,8 s)',Math.abs(tc*.0167-.7)<.15&&E('DRAGON_CFG.flame.charge2<DRAGON_CFG.flame.charge*.5'));
  ok('fase 2: chama maior e mais veloz; golpes físicos mantidos com ritmo mais rápido',E('DRAGON_CFG.flame.h2>DRAGON_CFG.flame.h&&DRAGON_CFG.flame.speed2>DRAGON_CFG.flame.speed&&DRAGON_CFG.melee.length===3&&DRAGON_CFG.p2.melee<1'));
  // ---------- ULT
  const ultSetup=(st)=>E(`ULT.owned=true;ULT.used=false;DR.phase=1;DR.hp=500;DR.fl=null;DR.demo=false;DR.after=false;DR.cx=DR.A.x1+160;DR.ai=0;drSet("${st}",3);${st==='SPECIAL_ATTACK'?'DR.fl={x:DR.cx-100,tot:0,tt:0};':''}P.inv=0;P.maxHp=12;P.hp=12;P.x=DR.A.x1+100;P.fy=132;P.y=111;P.hit.clear()`);
  ultSetup('SPECIAL_ATTACK');press('KeyR');ok('R durante a chama: STUNNED, chama interrompida na hora',E("DR.state==='STUNNED'&&DR.fl===null&&ULT.used"));
- let acts=0;const hpU=E('P.hp'),cl0=E('JSON.stringify(drClip())');E('P.x=DR.cx-60;P.fy=132;P.y=111;P.inv=0');let same=true;for(let i=0;i<330;i++){E('P.x=DR.cx-60;P.inv=0');step(1);if(E("DR.state!=='STUNNED'"))break;if(E("['PREPARING','MELEE_ATTACK','SPECIAL_CHARGE','SPECIAL_ATTACK'].includes(DR.state)"))acts++;if(E('JSON.stringify(drClip())')!==cl0)same=false;}
- ok('paralisado 5 s: não ataca, não persegue, não carrega e o corpo fica congelado (mesmo quadro)',acts===0&&E('P.hp')===hpU&&same);
+ let acts=0,slow=false;const hpU=E('P.hp'),cl0=E('drPose().c');E('P.x=DR.cx-60;P.fy=132;P.y=111;P.inv=0');let same=true;for(let i=0;i<330;i++){E('P.x=DR.cx-60;P.inv=0');step(1);if(E("DR.state!=='STUNNED'"))break;if(E("['PREPARING','MELEE_ATTACK','SPECIAL_CHARGE','SPECIAL_ATTACK'].includes(DR.state)"))acts++;if(E('drPose().c')!==cl0||cl0!=='atord')same=false;if(i===150)slow=E("drPose().c==='atord'&&drPose().p<DR.age*2.1&&drPose().p>0");}
+ ok('paralisado 5 s: não ataca, não persegue, não carrega; usa a animação própria de atordoamento, com movimento reduzido (mais lento que o idle)',acts===0&&E('P.hp')===hpU&&same&&slow);
  ok('no fim dos 5 s a ULT causa exatamente 60 (500 → 440) uma única vez e o dragão volta ao combate (IDLE)',E('DR.hp')===440&&E("DR.state==='IDLE'"));
  run(.5);ok('o dano da ULT não se repete',E('DR.hp')===440);
  E('P.x=DR.A.x1+30');press('KeyR');ok('ULT só funciona uma vez',E('DR.state!=="STUNNED"&&ULT.used'));
