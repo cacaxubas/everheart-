@@ -7,7 +7,7 @@ const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const H={keydown:[],keyup:[]};let raf=null,now=1000;
 const ctx=new Proxy(function(){},{get:(t,k)=>k==='measureText'?()=>({width:40}):k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});
 const cv={width:240,height:200,getContext:()=>ctx,addEventListener(){}};
-const sb={document:{getElementById:()=>cv,createElement:()=>cv},ImageData:class{constructor(d){this.data=d;}},addEventListener:(t,f)=>H[t]&&H[t].push(f),performance:{now:()=>now},requestAnimationFrame:f=>{raf=f},setTimeout,window:{},Math,Set,Array,Number,Object,console};
+const sb={Image:function(){this.src="";this.complete=false;},document:{getElementById:()=>cv,createElement:()=>cv},ImageData:class{constructor(d){this.data=d;}},addEventListener:(t,f)=>H[t]&&H[t].push(f),performance:{now:()=>now},requestAnimationFrame:f=>{raf=f},setTimeout,window:{},Math,Set,Array,Number,Object,console};
 sb.Image=function(){this.complete=true;this.naturalWidth=5456;this.naturalHeight=180;};
 vm.createContext(sb);
 for(const f of ORDER)vm.runInContext(fs.readFileSync(path.join(modDir,f+'.js'),'utf8'),sb,{filename:f+'.js'});
